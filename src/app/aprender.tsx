@@ -5,11 +5,11 @@ import { getAuth } from "firebase/auth";
 import { collection, getDocs, getFirestore } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import LeccionModal, { Leccion } from "../components/LeccionModal";
 
@@ -622,7 +622,11 @@ export default function AprenderScreen() {
               {/* LECCIONES */}
               {categoriaAbierta === cat.id && (
                 <View style={styles.leccionesContainer}>
-                  {cat.lecciones.map((leccion, index) => (
+                  {cat.lecciones.map(
+                    (
+                      leccion: CategoriaConProgreso["lecciones"][number],
+                      index
+                    ) => (
                     <TouchableOpacity
                       key={leccion.id}
                       style={[

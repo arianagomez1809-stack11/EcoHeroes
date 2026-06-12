@@ -1,304 +1,334 @@
-import { ModernAntiqua_400Regular, useFonts } from '@expo-google-fonts/modern-antiqua';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
 import {
-    Animated,
-    Dimensions,
-    Image,
-    ImageBackground,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-const { width, height } = Dimensions.get('window');
-const W = Math.min(width, 800);
-const PLANET_SIZE = Math.min(W * 0.42, 280);
-const BEE_SIZE = Math.min(W * 0.10, 50);
-const CARD_IMG = Math.min(W * 0.13, 60);
-const ROBOT_SIZE = Math.min(W * 0.15, 55);
-const BTN_HEIGHT = Math.min(W * 0.14, 58);
-const TITLE_SIZE = Math.min(W * 0.11, 72);
+// ─── Paleta (igual que home.tsx) ──────────────────────────────────────────────
+const P = {
+  azul:          "#4A90E2",
+  morado:        "#8E44AD",
+  verde:         "#4CAF50",
+  naranja:       "#FF9800",
+  rosa:          "#EC4899",
+  verdePastel:   "#C8F0D8",
+  texto:         "#1E2A4A",
+  textoSub:      "#6B7A99",
+  blanco:        "#FFFFFF",
+  fondo:         "#F4F8FF",
+  headerA:       "#A8E6C3",
+  headerB:       "#B8F0D0",
+  headerC:       "#C8EEFF",
+  headerD:       "#D9E8FF",
+};
 
-function Destello({ x, y, delay, size = 14 }: { x: number; y: number; delay: number; size?: number }) {
-  const anim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const t = setTimeout(() => {
-      Animated.loop(Animated.sequence([
-        Animated.timing(anim, { toValue: 1, duration: 1100, useNativeDriver: true }),
-        Animated.timing(anim, { toValue: 0, duration: 1100, useNativeDriver: true }),
-      ])).start();
-    }, delay);
-    return () => clearTimeout(t);
-  }, []);
-  const opacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.85] });
-  const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.2] });
+// ─── Juegos disponibles ───────────────────────────────────────────────────────
+const JUEGOS = [
+  {
+    id: "juego-sopa",
+    titulo: "Sopa de Letras",
+    descripcion: "Encuentra palabras ambientales escondidas en la grilla",
+    imagen: require("../../assets/sopadeletras.png"),
+    gradiente: ["#D0E8FF", "#A8D0F8"] as [string, string],
+    textoColor: "#1A5CA8",
+    accentColor: P.azul,
+    disponible: true,
+    dificultad: "Fácil · Medio · Difícil",
+  },
+  {
+    id: "juego-trivia",
+    titulo: "Curiosidades",
+    descripcion: "Pon a prueba tus conocimientos sobre el medio ambiente",
+    imagen: require("../../assets/curiosidades.png"),
+    gradiente: ["#E8D5F5", "#CBA8E8"] as [string, string],
+    textoColor: "#6B2F9E",
+    accentColor: P.morado,
+    disponible: false,
+    dificultad: "Próximamente",
+  },
+  {
+    id: "juego-parejas",
+    titulo: "Memoria Verde",
+    descripcion: "Encuentra los pares de cartas con temas ecológicos",
+    imagen: require("../../assets/memoria.png"),
+    gradiente: ["#C8F0D8", "#A0DDB8"] as [string, string],
+    textoColor: "#1B6B3A",
+    accentColor: P.verde,
+    disponible: false,
+    dificultad: "Próximamente",
+  },
+  {
+    id: "juego-relacionar",
+    titulo: "Conecta Ideas",
+    descripcion: "Une cada concepto con su definición correcta",
+    imagen: require("../../assets/conexion.png"),
+    gradiente: ["#FFE5C0", "#FFD0A0"] as [string, string],
+    textoColor: "#8B4500",
+    accentColor: P.naranja,
+    disponible: false,
+    dificultad: "Próximamente",
+  },
+];
+
+// ─── Componente principal ─────────────────────────────────────────────────────
+export default function JuegosScreen() {
   return (
-    <Animated.View style={{ position: 'absolute', left: x, top: y, opacity, transform: [{ scale }] }}>
-      <Svg width={size} height={size} viewBox="0 0 20 20">
-        <Path d="M10 0 L11.5 8.5 L20 10 L11.5 11.5 L10 20 L8.5 11.5 L0 10 L8.5 8.5 Z" fill="#fff9c4" />
-      </Svg>
-    </Animated.View>
-  );
-}
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
 
-export default function WelcomeScreen() {
-  const router = useRouter();
-  const [fontsLoaded] = useFonts({ ModernAntiqua_400Regular });
-
-  const floatAnim = useRef(new Animated.Value(0)).current;
-  const rotateAnim = useRef(new Animated.Value(0)).current;
-  const btnScale = useRef(new Animated.Value(1)).current;
-  const beeLeftAnim = useRef(new Animated.Value(0)).current;
-  const beeRightAnim = useRef(new Animated.Value(0)).current;
-  const robotFloat = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.loop(Animated.sequence([
-      Animated.timing(floatAnim, { toValue: -12, duration: 2000, useNativeDriver: true }),
-      Animated.timing(floatAnim, { toValue: 0, duration: 2000, useNativeDriver: true }),
-    ])).start();
-
-    Animated.loop(Animated.sequence([
-      Animated.timing(rotateAnim, { toValue: 1, duration: 2200, useNativeDriver: true }),
-      Animated.timing(rotateAnim, { toValue: -1, duration: 2200, useNativeDriver: true }),
-      Animated.timing(rotateAnim, { toValue: 0, duration: 1100, useNativeDriver: true }),
-    ])).start();
-
-    Animated.loop(Animated.sequence([
-      Animated.timing(btnScale, { toValue: 1.04, duration: 900, useNativeDriver: true }),
-      Animated.timing(btnScale, { toValue: 1, duration: 900, useNativeDriver: true }),
-    ])).start();
-
-    Animated.loop(Animated.sequence([
-      Animated.timing(beeLeftAnim, { toValue: -6, duration: 900, useNativeDriver: true }),
-      Animated.timing(beeLeftAnim, { toValue: 4, duration: 900, useNativeDriver: true }),
-      Animated.timing(beeLeftAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
-    ])).start();
-
-    Animated.loop(Animated.sequence([
-      Animated.timing(beeRightAnim, { toValue: 6, duration: 1000, useNativeDriver: true }),
-      Animated.timing(beeRightAnim, { toValue: -4, duration: 1000, useNativeDriver: true }),
-      Animated.timing(beeRightAnim, { toValue: 0, duration: 700, useNativeDriver: true }),
-    ])).start();
-
-    Animated.loop(Animated.sequence([
-      Animated.timing(robotFloat, { toValue: -3, duration: 800, useNativeDriver: true }),
-      Animated.timing(robotFloat, { toValue: 3, duration: 800, useNativeDriver: true }),
-    ])).start();
-  }, []);
-
-  if (!fontsLoaded) return null;
-
-  const planetRotate = rotateAnim.interpolate({ inputRange: [-1, 1], outputRange: ['-5deg', '5deg'] });
-
-  const features = [
-    { img: require('../../assets/mariposa.png'), color: '#7c3aed', label: 'Misiones', desc: 'Completa retos\ny ayuda al planeta' },
-    { img: require('../../assets/brote.png'), color: '#059669', label: 'Aprender', desc: 'Descubre y aprende\nsobre el medio ambiente' },
-    { img: require('../../assets/trofeo.png'), color: '#b45309', label: 'Logros', desc: 'Gana medallas\ny desbloquea logros' },
-  ];
-
-  return (
-    <ImageBackground
-      source={require('../../assets/fondo.png')}
-      style={styles.bg}
-      resizeMode="cover"
-    >
-      <Destello x={width * 0.06} y={height * 0.10} delay={0} />
-      <Destello x={width * 0.82} y={height * 0.08} delay={400} />
-      <Destello x={width * 0.12} y={height * 0.45} delay={600} size={10} />
-      <Destello x={width * 0.88} y={height * 0.38} delay={300} size={10} />
-      <Destello x={width * 0.45} y={height * 0.05} delay={500} size={10} />
-
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
+      {/* ── HEADER ────────────────────────────────────────────────────────── */}
+      <LinearGradient
+        colors={[P.headerA, P.headerB, P.headerC, P.headerD]}
+        style={styles.header}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
       >
-        {/* Planeta */}
-        <Animated.View style={{ transform: [{ translateY: floatAnim }, { rotate: planetRotate }] }}>
+        <TouchableOpacity style={styles.btnVolver} onPress={() => router.canGoBack() ? router.back() : router.replace("/home" as any)}>
+          <MaterialCommunityIcons name="arrow-left" size={22} color={P.texto} />
+        </TouchableOpacity>
+
+        <View style={styles.headerContent}>
           <Image
-            source={require('../../assets/planeta.png')}
-            style={{ width: PLANET_SIZE, height: PLANET_SIZE }}
+            source={require("../../assets/aprendejugando.png")}
+            style={styles.headerImg}
             resizeMode="contain"
           />
-        </Animated.View>
-
-        {/* Título */}
-        <View style={styles.tituloRow}>
-          <Text style={[styles.tituloEco, { fontSize: TITLE_SIZE }]}>Eco</Text>
-          <Text style={[styles.tituloHeroes, { fontSize: TITLE_SIZE }]}>Héroes</Text>
-        </View>
-
-        {/* Eslogan */}
-        <View style={styles.esloganRow}>
-          <Animated.Image
-            source={require('../../assets/abejamirizq.png')}
-            style={[{ width: BEE_SIZE, height: BEE_SIZE }, { transform: [{ translateY: beeLeftAnim }] }]}
-            resizeMode="contain"
-          />
-          <View style={styles.esloganBox}>
-            <Text style={[styles.esloganText, { fontSize: Math.min(W * 0.036, 16) }]}>
-              Pequeñas acciones, grandes cambios
-            </Text>
+          <View>
+            <Text style={styles.headerTitulo}>Juegos</Text>
+            <Text style={styles.headerSub}>Aprende jugando</Text>
           </View>
-          <Animated.Image
-            source={require('../../assets/abejamiderecha.png')}
-            style={[{ width: BEE_SIZE, height: BEE_SIZE }, { transform: [{ translateY: beeRightAnim }] }]}
-            resizeMode="contain"
-          />
         </View>
+      </LinearGradient>
 
-        <Text style={[styles.subSlogan, { fontSize: Math.min(W * 0.033, 15) }]}>
-          ¡Aprende jugando y protege nuestro hogar!
-        </Text>
-
-        {/* Tarjetas */}
-        <View style={[styles.cardsRow, { gap: W * 0.025 }]}>
-          {features.map((f) => (
-            <View key={f.label} style={[styles.card, { borderRadius: W * 0.045 }]}>
-              <Image source={f.img} style={{ width: CARD_IMG, height: CARD_IMG, marginBottom: 6 }} resizeMode="contain" />
-              <Text style={[styles.cardLabel, { color: f.color, fontSize: Math.min(W * 0.032, 14) }]}>{f.label}</Text>
-              <Text style={[styles.cardDesc, { fontSize: Math.min(W * 0.026, 12) }]}>{f.desc}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Botón */}
-        <Animated.View style={[styles.btnWrapper, { width: Math.min(W * 0.88, 420), transform: [{ scale: btnScale }] }]}>
+      {/* ── TARJETAS DE JUEGO ─────────────────────────────────────────────── */}
+      <View style={styles.listaJuegos}>
+        {JUEGOS.map((juego) => (
           <TouchableOpacity
-            onPress={() => router.push('/login')}
-            activeOpacity={0.85}
-            style={[styles.botonTouch, { borderRadius: BTN_HEIGHT / 2 }]}
+            key={juego.id}
+            style={[styles.juegoCard, !juego.disponible && styles.juegoCardDesactivado]}
+            onPress={() => {
+              if (juego.disponible) router.push(`/${juego.id}` as any);
+            }}
+            activeOpacity={juego.disponible ? 0.8 : 1}
           >
             <LinearGradient
-              colors={['#6366f1', '#38bdf8', '#818cf8']}
+              colors={juego.disponible ? juego.gradiente : ["#F0F0F0", "#E8E8E8"]}
+              style={styles.juegoGrad}
               start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={[styles.botonGradient, { height: BTN_HEIGHT, borderRadius: BTN_HEIGHT / 2 }]}
+              end={{ x: 1, y: 1 }}
             >
-              <Animated.Image
-                source={require('../../assets/robot.png')}
-                style={{
-                  width: ROBOT_SIZE,
-                  height: ROBOT_SIZE,
-                  marginLeft: W * 0.02,
-                  transform: [{ translateY: robotFloat }],
-                }}
-                resizeMode="contain"
-              />
-              <Text style={[styles.botonTexto, { fontSize: Math.min(W * 0.048, 22) }]}>
-                ¡Comenzar aventura!
-              </Text>
+              {/* Imagen del juego */}
+              <View style={[
+                styles.juegoImgWrap,
+                { backgroundColor: juego.disponible ? "rgba(255,255,255,0.6)" : "rgba(200,200,200,0.4)" }
+              ]}>
+                <Image
+                  source={juego.imagen}
+                  style={[styles.juegoImg, !juego.disponible && styles.juegoImgGris]}
+                  resizeMode="contain"
+                />
+              </View>
+
+              {/* Info */}
+              <View style={styles.juegoInfo}>
+                <Text style={[
+                  styles.juegoTitulo,
+                  { color: juego.disponible ? juego.textoColor : "#AAAAAA" }
+                ]}>
+                  {juego.titulo}
+                </Text>
+                <Text style={[
+                  styles.juegoDescripcion,
+                  { color: juego.disponible ? P.textoSub : "#BBBBBB" }
+                ]} numberOfLines={2}>
+                  {juego.descripcion}
+                </Text>
+
+                {/* Badge dificultad / próximamente */}
+                <View style={[
+                  styles.dificultadBadge,
+                  {
+                    backgroundColor: juego.disponible
+                      ? juego.accentColor + "22"
+                      : "rgba(180,180,180,0.2)"
+                  }
+                ]}>
+                  <Text style={[
+                    styles.dificultadTexto,
+                    { color: juego.disponible ? juego.accentColor : "#AAAAAA" }
+                  ]}>
+                    {juego.dificultad}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Flecha o candado */}
+              <View style={[
+                styles.juegoAccion,
+                {
+                  backgroundColor: juego.disponible
+                    ? juego.accentColor
+                    : "rgba(180,180,180,0.3)"
+                }
+              ]}>
+                <MaterialCommunityIcons
+                  name={juego.disponible ? "play" : "lock-outline"}
+                  size={20}
+                  color={juego.disponible ? P.blanco : "#AAAAAA"}
+                />
+              </View>
             </LinearGradient>
           </TouchableOpacity>
-        </Animated.View>
+        ))}
+      </View>
 
-        <View style={{ height: W * 0.06 }} />
-      </ScrollView>
-    </ImageBackground>
+      {/* ── MÁS JUEGOS ────────────────────────────────────────────────────── */}
+      <View style={styles.masJuegosWrap}>
+        <Image
+          source={require("../../assets/masjuegos.png")}
+          style={styles.masJuegosImg}
+          resizeMode="contain"
+        />
+        <Text style={styles.notaTexto}>¡Más juegos llegan pronto!</Text>
+      </View>
+
+      <View style={{ height: 40 }} />
+    </ScrollView>
   );
 }
 
+// ─── Estilos ──────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  bg: { flex: 1, width: '100%', height: '100%' },
-  scroll: {
-    alignItems: 'center',
-    paddingTop: height * 0.04,
-    paddingHorizontal: width * 0.04,
+  container: { flex: 1, backgroundColor: P.fondo },
+
+  // HEADER
+  header: {
+    paddingTop: 55,
+    paddingBottom: 28,
+    paddingHorizontal: 22,
+    borderBottomLeftRadius: 34,
+    borderBottomRightRadius: 34,
   },
-  tituloRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: -PLANET_SIZE * 0.12,
+  btnVolver: {
+    backgroundColor: "rgba(255,255,255,0.7)",
+    borderRadius: 20,
+    padding: 8,
+    alignSelf: "flex-start",
+    marginBottom: 16,
+  },
+  headerContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  headerImg: {
+    width: 56,
+    height: 56,
+  },
+  headerTitulo: {
+    fontSize: 26,
+    fontWeight: "900",
+    color: "#2D4A3E",
+  },
+  headerSub: {
+    fontSize: 13,
+    color: "#5A6E7F",
+    fontWeight: "600",
+    marginTop: 2,
+  },
+
+  // LISTA
+  listaJuegos: {
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    gap: 14,
+  },
+  juegoCard: {
+    borderRadius: 22,
+    overflow: "hidden",
+    elevation: 3,
+    shadowColor: "#A78BCC",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  juegoCardDesactivado: {
+    opacity: 0.75,
+  },
+  juegoGrad: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 16,
+    gap: 14,
+  },
+  juegoImgWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  juegoImg: {
+    width: 48,
+    height: 48,
+  },
+  juegoImgGris: {
+    opacity: 0.3,
+  },
+  juegoInfo: { flex: 1 },
+  juegoTitulo: {
+    fontSize: 16,
+    fontWeight: "800",
     marginBottom: 4,
   },
-  tituloEco: {
-    fontFamily: 'ModernAntiqua_400Regular',
-    color: '#16a34a',
-    textShadowColor: 'rgba(0,0,0,0.15)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 4,
+  juegoDescripcion: {
+    fontSize: 12,
+    lineHeight: 17,
+    marginBottom: 8,
   },
-  tituloHeroes: {
-    fontFamily: 'ModernAntiqua_400Regular',
-    color: '#2563eb',
-    textShadowColor: 'rgba(0,0,0,0.15)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 4,
+  dificultadBadge: {
+    alignSelf: "flex-start",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
   },
-  esloganRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 6,
+  dificultadTexto: {
+    fontSize: 11,
+    fontWeight: "700",
   },
-  esloganBox: {
-    backgroundColor: 'rgba(255,255,255,0.82)',
+  juegoAccion: {
+    width: 40,
+    height: 40,
     borderRadius: 20,
-    paddingVertical: 7,
-    paddingHorizontal: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
   },
-  esloganText: {
-    color: '#166534',
-    fontWeight: '700',
-    textAlign: 'center',
+
+  // MÁS JUEGOS
+  masJuegosWrap: {
+    marginHorizontal: 16,
+    marginTop: 20,
+    backgroundColor: P.verdePastel,
+    borderRadius: 16,
+    padding: 16,
+    alignItems: "center",
+    gap: 8,
   },
-  subSlogan: {
-    color: '#1e3a5f',
-    fontWeight: '600',
-    textAlign: 'center',
-    marginTop: 6,
-    textShadowColor: 'rgba(255,255,255,0.9)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 6,
+  masJuegosImg: {
+    width: 60,
+    height: 60,
   },
-  cardsRow: {
-    flexDirection: 'row',
-    marginTop: 12,
-    width: '100%',
-    maxWidth: 500,
-  },
-  card: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  cardLabel: { fontWeight: '800', textAlign: 'center', marginBottom: 3 },
-  cardDesc: { color: '#4b5563', textAlign: 'center', lineHeight: 15 },
-  btnWrapper: {
-    marginTop: 16,
-    shadowColor: '#6366f1',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.40,
-    shadowRadius: 16,
-    elevation: 10,
-  },
-  botonTouch: { width: '100%', overflow: 'hidden' },
-  botonGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingRight: 20,
-  },
-  botonTexto: {
-    color: 'white',
-    fontWeight: '900',
-    letterSpacing: 0.5,
-    flex: 1,
-    textAlign: 'center',
-    textShadowColor: 'rgba(0,0,0,0.2)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+  notaTexto: {
+    fontSize: 13,
+    color: "#1B6B3A",
+    fontWeight: "700",
+    textAlign: "center",
   },
 });
