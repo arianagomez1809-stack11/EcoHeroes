@@ -1,22 +1,23 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import {
-    doc,
-    getDoc,
-    setDoc,
+  doc,
+  getDoc,
+  setDoc,
 } from "firebase/firestore";
 import { useCallback, useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  Image,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { auth, db } from "./config/firebase";
 
@@ -28,7 +29,7 @@ interface Reto {
   titulo: string;
   descripcion: string;
   categoria: "agua" | "energia" | "reciclaje" | "naturaleza" | "transporte" | "alimentacion";
-  icono: string;           // nombre del ícono de MaterialCommunityIcons
+  icono: string;
   iconoSet?: string;
   instruccion: string;
   puntosTip: string;
@@ -67,19 +68,17 @@ const getFechaAyer = (): string => {
 };
 
 const COLORES_CATEGORIA: Record<string, string> = {
-  agua:         "#4FC3F7",
-  energia:      "#FFD54F",
-  reciclaje:    "#81C784",
-  naturaleza:   "#A5D6A7",
-  transporte:   "#CE93D8",
-  alimentacion: "#FFAB91",
+  agua:         "#C8EEFF", // azul cielo pastel
+  energia:      "#D4F0E8", // verde menta pastel
+  reciclaje:    "#D4F0E8", // verde menta pastel
+  naturaleza:   "#C8EEFF", // azul cielo pastel
+  transporte:   "#E2D9F3", // lavanda pastel
+  alimentacion: "#E2D9F3", // lavanda pastel
 };
 
 // ─── Componente: Ícono del reto ────────────────────────────────────────────────
 
 function IconoReto({ nombre, color }: { nombre: string; color: string }) {
-  // Algunos iconos del seed viejo son emojis; si no es un nombre válido,
-  // mostramos un ícono genérico de hoja.
   const valido = nombre && !nombre.includes(" ") && nombre.length < 40;
   const iconName = valido ? nombre : "leaf";
   return (
@@ -175,7 +174,7 @@ export default function RetosScreen() {
 
     const permiso = await ImagePicker.requestCameraPermissionsAsync();
     if (!permiso.granted) {
-      Alert.alert("Permiso necesario", "Necesitamos acceso a tu cámara. 📸", [{ text: "OK" }]);
+      Alert.alert("Permiso necesario", "Necesitamos acceso a tu cámara.", [{ text: "OK" }]);
       return;
     }
     const resultado = await ImagePicker.launchCameraAsync({
@@ -210,10 +209,10 @@ export default function RetosScreen() {
       setRacha(nuevaRacha);
 
       Alert.alert(
-        "¡Reto completado! 🎉",
+        "¡Reto completado!",
         `¡Increíble! Llevas ${nuevaRacha.rachaActual} ${
           nuevaRacha.rachaActual === 1 ? "día" : "días"
-        } seguidos cuidando el planeta 🌍`,
+        } seguidos cuidando el planeta`,
         [{ text: "¡Genial!" }]
       );
     } catch (e) {
@@ -250,8 +249,8 @@ export default function RetosScreen() {
   if (cargando) {
     return (
       <View style={styles.centrado}>
-        <ActivityIndicator size="large" color="#4CAF50" />
-        <Text style={styles.cargandoText}>Cargando reto del día... 🌱</Text>
+        <ActivityIndicator size="large" color="#7FDCC1" />
+        <Text style={styles.cargandoText}>Cargando reto del día...</Text>
       </View>
     );
   }
@@ -271,23 +270,47 @@ export default function RetosScreen() {
     <View style={styles.container}>
 
       {/* Header */}
-      <View style={styles.header}>
+      <LinearGradient
+        colors={["#B8F2E6", "#CDEFFF", "#F8D8F0"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.header}
+      >
         <TouchableOpacity
           onPress={() => router.canGoBack() ? router.back() : router.replace("/home")}
           style={styles.btnVolver}
         >
-          <MaterialCommunityIcons name="arrow-left" size={26} color="#4CAF50" />
+          <MaterialCommunityIcons
+            name="arrow-left-circle"
+            size={34}
+            color="#5BA89B"
+          />
         </TouchableOpacity>
-        <Text style={styles.headerTitulo}>Reto del Día</Text>
-        <View style={{ width: 40 }} />
-      </View>
+
+        <View style={{ alignItems: "center" }}>
+          <Image
+            source={require("../../assets/hojita.png")}
+            style={{ width: 40, height: 40, marginBottom: 4 }}
+          />
+          <Text style={styles.headerTitulo}>Reto Eco del Día</Text>
+          <Text style={styles.headerSubtitulo}>
+            Cuida el planeta con pequeñas acciones
+          </Text>
+        </View>
+
+        <MaterialCommunityIcons
+          name="star-four-points"
+          size={28}
+          color="#A8D8FF"
+        />
+      </LinearGradient>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
         {/* Racha */}
         <View style={styles.rachaContainer}>
           <View style={styles.rachaBadge}>
-            <MaterialCommunityIcons name="fire" size={32} color="#FF6F00" />
+            <MaterialCommunityIcons name="fire" size={32} color="#FF9A6C" />
             <Text style={styles.rachaNumero}>{racha.rachaActual}</Text>
             <Text style={styles.rachaLabel}>días seguidos</Text>
           </View>
@@ -304,31 +327,31 @@ export default function RetosScreen() {
           </View>
         </View>
 
-        {/* Tarjeta del reto */}
-        <View style={[styles.retoCard, { borderTopColor: colorCategoria }]}>
+        {/* Tarjeta del reto — fondo sólido del color de categoría, igual que juegos */}
+        <View style={[styles.retoCard, { backgroundColor: colorCategoria }]}>
 
           {/* Categoría */}
-          <View style={[styles.retoCategoriaTag, { backgroundColor: colorCategoria + "33" }]}>
-            <Text style={[styles.retoCategoriaText, { color: colorCategoria }]}>
+          <View style={[styles.retoCategoriaTag, { backgroundColor: "rgba(255,255,255,0.45)" }]}>
+            <Text style={[styles.retoCategoriaText, { color: "#3A6B5E" }]}>
               {reto.categoria.toUpperCase()}
             </Text>
           </View>
 
           {/* Ícono vectorial */}
-          <IconoReto nombre={reto.icono} color={colorCategoria} />
+          <IconoReto nombre={reto.icono} color={"rgba(0,0,0,0.25)"} />
 
           <Text style={styles.retoTitulo}>{reto.titulo}</Text>
           <Text style={styles.retoDescripcion}>{reto.descripcion}</Text>
 
           {/* Instrucción foto */}
           <View style={styles.instruccionBox}>
-            <MaterialCommunityIcons name="camera" size={20} color="#1565C0" style={{ marginRight: 10 }} />
+            <MaterialCommunityIcons name="camera" size={20} color="#5B9EC9" style={{ marginRight: 10 }} />
             <Text style={styles.instruccionText}>{reto.instruccion}</Text>
           </View>
 
           {/* Tip */}
           <View style={styles.tipBox}>
-            <MaterialCommunityIcons name="lightbulb-on" size={20} color="#F57F17" style={{ marginRight: 10 }} />
+            <MaterialCommunityIcons name="lightbulb-on" size={20} color="#A080C8" style={{ marginRight: 10 }} />
             <Text style={styles.tipText}>{reto.puntosTip}</Text>
           </View>
         </View>
@@ -347,7 +370,7 @@ export default function RetosScreen() {
               </View>
             ) : (
               <TouchableOpacity style={styles.btnTomarFoto} onPress={tomarFoto}>
-                <MaterialCommunityIcons name="camera-plus" size={44} color="#A5D6A7" style={{ marginBottom: 8 }} />
+                <MaterialCommunityIcons name="camera-plus" size={44} color="#8EDFCB" style={{ marginBottom: 8 }} />
                 <Text style={styles.btnTomarFotoText}>Tomar foto del reto</Text>
                 <Text style={styles.btnTomarFotoSub}>La foto se guardará en tu dispositivo</Text>
               </TouchableOpacity>
@@ -379,11 +402,11 @@ export default function RetosScreen() {
               <Image source={{ uri: fotoUri }} style={styles.fotoCompletado} />
             )}
             <View style={styles.completadoBadge}>
-              <MaterialCommunityIcons name="star-circle" size={52} color="#FFD54F" style={{ marginBottom: 10 }} />
+              <MaterialCommunityIcons name="star-circle" size={52} color="#A8D8C8" style={{ marginBottom: 10 }} />
               <Text style={styles.completadoTitulo}>¡Reto completado!</Text>
-              <Text style={styles.completadoSub}>Vuelve mañana para el siguiente reto 🌱</Text>
+              <Text style={styles.completadoSub}>Vuelve mañana para el siguiente reto</Text>
               <View style={styles.completadoRachaRow}>
-                <MaterialCommunityIcons name="fire" size={18} color="#FF6F00" />
+                <MaterialCommunityIcons name="leaf" size={18} color="#5BAD92" />
                 <Text style={styles.completadoRacha}> Racha actual: {racha.rachaActual} días</Text>
               </View>
             </View>
@@ -406,66 +429,98 @@ export default function RetosScreen() {
 // ─── Estilos ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F1F8E9" },
+  // ── Base ──
+  container: {
+    flex: 1,
+    backgroundColor: "#F4FBFA", // menta muy claro
+  },
   centrado: {
-    flex: 1, justifyContent: "center", alignItems: "center",
-    backgroundColor: "#F1F8E9", gap: 12,
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#F4FBFA",
+    gap: 12,
   },
   cargandoText: {
-    color: "#555", fontSize: 16,
+    color: "#6D9E96",
+    fontSize: 16,
     fontFamily: Platform.OS === "ios" ? "Avenir" : "sans-serif",
   },
 
-  // Header
+  // ── Header ──
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
     paddingHorizontal: 20,
-    paddingTop: 56,
-    paddingBottom: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
+    paddingTop: 55,
+    paddingBottom: 18,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    elevation: 4,
+    shadowColor: "#B8F2E6",
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
   },
   btnVolver: { width: 40, height: 40, justifyContent: "center" },
-  headerTitulo: { fontSize: 20, fontWeight: "700", color: "#2E7D32" },
+  headerTitulo: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#3A7D70",
+  },
+  headerSubtitulo: {
+    fontSize: 12,
+    color: "#6D8C89",
+    marginTop: 2,
+  },
 
   scroll: { padding: 20 },
 
-  // Racha
+  // ── Racha ──
   rachaContainer: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  rachaBadge: { alignItems: "center", marginRight: 20 },
-  rachaNumero: { fontSize: 40, fontWeight: "800", color: "#FF6F00", lineHeight: 44 },
-  rachaLabel: { fontSize: 12, color: "#888", marginTop: 2 },
-  rachaStats: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  rachaStat: { alignItems: "center" },
-  rachaStatNum: { fontSize: 24, fontWeight: "700", color: "#2E7D32" },
-  rachaStatLabel: { fontSize: 11, color: "#888", marginTop: 2 },
-  rachaStatDivider: { width: 1, height: 40, backgroundColor: "#E0E0E0" },
-
-  // Tarjeta reto
-  retoCard: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
+    backgroundColor: "#EAFBF5", // verde menta pastel
+    borderRadius: 28,
     padding: 24,
     marginBottom: 20,
-    borderTopWidth: 5,
+    borderWidth: 1.5,
+    borderColor: "#C4EFE3",
+    shadowColor: "#B8F2E6",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  rachaBadge: { alignItems: "center", marginRight: 20 },
+  rachaNumero: {
+    fontSize: 40,
+    fontWeight: "800",
+    color: "#4A9B83", // verde menta medio — reemplaza el naranja fuerte
+    lineHeight: 44,
+  },
+  rachaLabel: { fontSize: 12, color: "#7AAAA0", marginTop: 2 },
+  rachaStats: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+  },
+  rachaStat: { alignItems: "center" },
+  rachaStatNum: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#4A9B83",
+  },
+  rachaStatLabel: { fontSize: 11, color: "#88B0A8", marginTop: 2 },
+  rachaStatDivider: { width: 1, height: 40, backgroundColor: "#C4EFE3" },
+
+  // ── Tarjeta reto — fondo sólido del color de categoría, estilo juegos ──
+  retoCard: {
+    borderRadius: 28,
+    padding: 28,
+    marginBottom: 20,
     shadowColor: "#000",
-    shadowOpacity: 0.07,
+    shadowOpacity: 0.06,
     shadowRadius: 12,
     elevation: 4,
     alignItems: "center",
@@ -476,104 +531,169 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginBottom: 16,
   },
-  retoCategoriaText: { fontSize: 11, fontWeight: "700", letterSpacing: 1 },
+  retoCategoriaText: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
   retoTitulo: {
-    fontSize: 22, fontWeight: "800", color: "#1B5E20",
-    textAlign: "center", marginBottom: 10,
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#2E5E52", // oscuro suficiente para leer sobre cualquier pastel
+    textAlign: "center",
+    marginBottom: 10,
   },
   retoDescripcion: {
-    fontSize: 15, color: "#555", textAlign: "center",
-    lineHeight: 22, marginBottom: 16,
+    fontSize: 15,
+    color: "#3D6B62",
+    textAlign: "center",
+    lineHeight: 22,
+    marginBottom: 16,
   },
+
+  // Instrucción — blanco semitransparente sobre el color de categoría
   instruccionBox: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#E3F2FD",
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 12,
+    backgroundColor: "rgba(255,255,255,0.55)",
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 14,
     width: "100%",
   },
-  instruccionText: { flex: 1, fontSize: 14, color: "#1565C0", lineHeight: 20 },
+  instruccionText: {
+    flex: 1,
+    fontSize: 14,
+    color: "#3A6B5E",
+    lineHeight: 20,
+  },
+
+  // Tip — blanco semitransparente sobre el color de categoría
   tipBox: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#FFFDE7",
-    borderRadius: 12,
-    padding: 14,
+    backgroundColor: "rgba(255,255,255,0.55)",
+    borderRadius: 20,
+    padding: 16,
     width: "100%",
   },
-  tipText: { flex: 1, fontSize: 13, color: "#F57F17", lineHeight: 19 },
+  tipText: {
+    flex: 1,
+    fontSize: 13,
+    color: "#5A4A7A",
+    lineHeight: 19,
+  },
 
-  // Foto
+  // ── Foto ──
   fotoSection: { marginBottom: 20 },
   fotoSectionTitulo: {
-    fontSize: 16, fontWeight: "700", color: "#2E7D32", marginBottom: 12,
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#3A7D70",
+    marginBottom: 12,
   },
   btnTomarFoto: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 28,
     borderWidth: 2,
-    borderColor: "#A5D6A7",
+    borderColor: "#C4EFE3",
     borderStyle: "dashed",
     alignItems: "center",
-    paddingVertical: 32,
-    marginBottom: 16,
+    paddingVertical: 40,
+    shadowColor: "#B8F2E6",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
-  btnTomarFotoText: { fontSize: 16, fontWeight: "700", color: "#2E7D32", marginBottom: 4 },
-  btnTomarFotoSub: { fontSize: 12, color: "#888" },
+  btnTomarFotoText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#3A7D70",
+    marginBottom: 4,
+  },
+  btnTomarFotoSub: { fontSize: 12, color: "#88B0A8" },
   fotoPreviewContainer: { position: "relative", marginBottom: 16 },
-  fotoPreview: { width: "100%", height: 220, borderRadius: 16 },
+  fotoPreview: { width: "100%", height: 220, borderRadius: 24 },
   btnRepetirFoto: {
     position: "absolute",
     bottom: 10,
     right: 10,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    backgroundColor: "rgba(0,0,0,0.45)",
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 6,
   },
   btnRepetirFotoText: { color: "#fff", fontSize: 13, fontWeight: "600" },
+
+  // Botón principal — verde menta pastel en lugar del verde oscuro
   btnCompletar: {
-    backgroundColor: "#4CAF50",
-    borderRadius: 16,
+    backgroundColor: "#7FDCC1", // verde menta suave
+    borderRadius: 28,
     paddingVertical: 18,
-    alignItems: "center",
     flexDirection: "row",
     justifyContent: "center",
-    shadowColor: "#4CAF50",
-    shadowOpacity: 0.4,
+    alignItems: "center",
+    shadowColor: "#7FDCC1",
+    shadowOpacity: 0.25,
     shadowRadius: 12,
-    elevation: 6,
+    elevation: 4,
   },
   btnCompletarDeshabilitado: { opacity: 0.6 },
   btnCompletarText: { color: "#fff", fontSize: 18, fontWeight: "800" },
 
-  // Completado
+  // ── Completado ──
   completadoContainer: { marginBottom: 20, alignItems: "center" },
-  fotoCompletado: { width: "100%", height: 200, borderRadius: 16, marginBottom: 16 },
+  fotoCompletado: {
+    width: "100%",
+    height: 200,
+    borderRadius: 24,
+    marginBottom: 16,
+  },
   completadoBadge: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
+    backgroundColor: "#EAFBF5",
+    borderRadius: 28,
     padding: 24,
     alignItems: "center",
     width: "100%",
-    shadowColor: "#4CAF50",
-    shadowOpacity: 0.15,
+    borderWidth: 1.5,
+    borderColor: "#C4EFE3",
+    shadowColor: "#B8F2E6",
+    shadowOpacity: 0.08,
     shadowRadius: 12,
     elevation: 4,
   },
-  completadoTitulo: { fontSize: 22, fontWeight: "800", color: "#2E7D32", marginBottom: 8 },
-  completadoSub: { fontSize: 15, color: "#555", textAlign: "center", marginBottom: 12 },
-  completadoRachaRow: { flexDirection: "row", alignItems: "center" },
-  completadoRacha: { fontSize: 16, fontWeight: "700", color: "#FF6F00" },
-
-  // Barra progreso
-  diaLabel: { fontSize: 13, color: "#888", textAlign: "center", marginBottom: 8 },
-  barraProgreso: {
-    height: 8, backgroundColor: "#C8E6C9", borderRadius: 4,
-    overflow: "hidden", marginBottom: 6,
+  completadoTitulo: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#3A7D70",
+    marginBottom: 8,
   },
-  barraRelleno: { height: "100%", backgroundColor: "#4CAF50", borderRadius: 4 },
-  barraLabel: { fontSize: 12, color: "#888", textAlign: "center" },
+  completadoSub: {
+    fontSize: 15,
+    color: "#6A8F8A",
+    textAlign: "center",
+    marginBottom: 12,
+  },
+  completadoRachaRow: { flexDirection: "row", alignItems: "center" },
+  completadoRacha: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#4A9B83", // reemplaza el naranja
+  },
+
+  // ── Barra de progreso ──
+  diaLabel: { fontSize: 13, color: "#88B0A8", textAlign: "center", marginBottom: 8 },
+  barraProgreso: {
+    height: 8,
+    backgroundColor: "#DDF5EE", // fondo pastel
+    borderRadius: 4,
+    overflow: "hidden",
+    marginBottom: 6,
+  },
+  barraRelleno: {
+    height: "100%",
+    backgroundColor: "#8EDFCB", // relleno menta suave
+    borderRadius: 4,
+  },
+  barraLabel: { fontSize: 12, color: "#88B0A8", textAlign: "center" },
 });

@@ -11,446 +11,257 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Svg, { Circle, Ellipse, Line, Path, Rect } from "react-native-svg";
 import LeccionModal, { Leccion } from "../components/LeccionModal";
 
-// ─── DATOS ────────────────────────────────────────────────────────────────────
+// ─── ICONOS SVG ───────────────────────────────────────────────────────────────
+
+const IconoAgua = ({ size = 28 }: { size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 28 28" fill="none">
+    <Path d="M14 3C14 3 6 12 6 17.5C6 21.6 9.6 25 14 25C18.4 25 22 21.6 22 17.5C22 12 14 3 14 3Z" fill="#64B5F6" />
+    <Path d="M14 6C14 6 8 13.5 8 17.5C8 20.5 10.7 23 14 23C17.3 23 20 20.5 20 17.5C20 13.5 14 6 14 6Z" fill="#90CAF9" />
+    <Path d="M10 17C10 14.5 13 10 14 8.5" stroke="#BBDEFB" strokeWidth="1.2" strokeLinecap="round" />
+    <Ellipse cx="17" cy="20" rx="2" ry="1.2" fill="#BBDEFB" opacity="0.6" />
+  </Svg>
+);
+
+const IconoReciclaje = ({ size = 28 }: { size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 28 28" fill="none">
+    <Path d="M14 5L17.5 11H10.5L14 5Z" fill="#66BB6A" />
+    <Path d="M7 19L3.5 13L10.5 13L7 19Z" fill="#4CAF50" />
+    <Path d="M21 19L17.5 13L24.5 13L21 19Z" fill="#81C784" />
+    <Path d="M7 19H21" stroke="#388E3C" strokeWidth="1.5" strokeLinecap="round" />
+    <Path d="M10.5 11C8.5 11 7 13 7 13" stroke="#388E3C" strokeWidth="1.5" strokeLinecap="round" />
+    <Path d="M17.5 11C19.5 11 21 13 21 13" stroke="#388E3C" strokeWidth="1.5" strokeLinecap="round" />
+    <Circle cx="14" cy="14" r="2.5" fill="#A5D6A7" />
+    <Circle cx="14" cy="14" r="1.2" fill="#66BB6A" />
+  </Svg>
+);
+
+const IconoEnergia = ({ size = 28 }: { size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 28 28" fill="none">
+    <Circle cx="14" cy="14" r="8" fill="#FFD54F" />
+    <Circle cx="14" cy="14" r="5" fill="#FFCA28" />
+    <Circle cx="14" cy="14" r="2.5" fill="#FFF176" />
+    <Line x1="14" y1="2.5" x2="14" y2="5.5" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+    <Line x1="14" y1="22.5" x2="14" y2="25.5" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+    <Line x1="2.5" y1="14" x2="5.5" y2="14" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+    <Line x1="22.5" y1="14" x2="25.5" y2="14" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+    <Line x1="5.5" y1="5.5" x2="7.5" y2="7.5" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+    <Line x1="20.5" y1="20.5" x2="22.5" y2="22.5" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+    <Line x1="22.5" y1="5.5" x2="20.5" y2="7.5" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+    <Line x1="7.5" y1="20.5" x2="5.5" y2="22.5" stroke="#FFB300" strokeWidth="2" strokeLinecap="round" />
+  </Svg>
+);
+
+const IconoContaminacion = ({ size = 28 }: { size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 28 28" fill="none">
+    <Rect x="10" y="15" width="8" height="8" rx="1" fill="#8D6E63" />
+    <Rect x="12" y="12" width="4" height="4" rx="0.5" fill="#A1887F" />
+    <Rect x="13.5" y="9" width="1" height="3.5" rx="0.5" fill="#795548" />
+    <Path d="M13.5 9C13 7 11 6.5 11 5C11 5 13 5.5 14 7C15 5.5 17 5 17 5C17 6.5 15 7 14.5 9" fill="#9E9E9E" opacity="0.7" />
+    <Path d="M11 9C10.5 7.5 9 7 9 5.5C9 5.5 11 6 11.5 8" fill="#9E9E9E" opacity="0.5" />
+    <Path d="M17 9C17.5 7.5 19 7 19 5.5C19 5.5 17 6 16.5 8" fill="#9E9E9E" opacity="0.5" />
+    <Rect x="6" y="22" width="16" height="2" rx="1" fill="#6D4C41" />
+  </Svg>
+);
+
+const IconoBiodiversidad = ({ size = 28 }: { size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 28 28" fill="none">
+    <Path d="M14 22C14 22 6 18 6 12C6 8.7 9.7 6 14 6C18.3 6 22 8.7 22 12C22 18 14 22 14 22Z" fill="#CE93D8" />
+    <Path d="M14 22C14 22 14 14 14 10" stroke="#AB47BC" strokeWidth="1.5" strokeLinecap="round" />
+    <Path d="M14 14C14 14 10 12 8 9" stroke="#AB47BC" strokeWidth="1.2" strokeLinecap="round" />
+    <Path d="M14 12C14 12 18 10 20 7" stroke="#AB47BC" strokeWidth="1.2" strokeLinecap="round" />
+    <Circle cx="14" cy="10" r="1.5" fill="#F3E5F5" />
+    <Circle cx="9" cy="9.5" r="1.2" fill="#F3E5F5" opacity="0.8" />
+    <Circle cx="19.5" cy="7.5" r="1.2" fill="#F3E5F5" opacity="0.8" />
+  </Svg>
+);
+
+const IconoCarbono = ({ size = 28 }: { size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 28 28" fill="none">
+    <Path d="M5 20C7 20 8 18 10 18C12 18 13 20 15 20C17 20 18 18 20 18C22 18 23 20 25 20" stroke="#F48FB1" strokeWidth="2" strokeLinecap="round" />
+    <Path d="M5 16C7 16 8 14 10 14C12 14 13 16 15 16C17 16 18 14 20 14C22 14 23 16 25 16" stroke="#F06292" strokeWidth="2" strokeLinecap="round" />
+    <Path d="M8 12V8L14 5L20 8V12" stroke="#E91E63" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M11 12V9.5L14 8L17 9.5V12" fill="#F48FB1" />
+    <Circle cx="14" cy="8" r="1.5" fill="#E91E63" />
+  </Svg>
+);
+
+// ─── DESCRIPCIONES POR CATEGORÍA ─────────────────────────────────────────────
+
+const DESCRIPCIONES_CATEGORIAS: Record<number, string> = {
+  1: "El agua es el recurso más esencial para toda forma de vida en nuestro planeta.\nSolo el 3% del agua en la Tierra es dulce y la mayor parte está congelada en los polos.\nAprenderás el ciclo del agua, su contaminación y cómo los ecosistemas dependen de ella.\nDescubrirás hábitos simples para ahorrar litros de agua en tu hogar cada día.\nLos océanos producen el 50% del oxígeno que respiramos: cuidar el agua es cuidar el aire.\nPequeñas decisiones cotidianas pueden salvar este recurso vital para las generaciones futuras.",
+  2: "Reciclar es transformar materiales usados en nuevos recursos, reduciendo el desperdicio.\nAprenderás a separar correctamente plástico, papel, vidrio y residuos orgánicos en casa.\nEl plástico tarda 500 años en degradarse: reducir su uso es más poderoso que reciclarlo.\nEl compostaje convierte tus restos de comida en abono natural para plantas y jardines.\nEl upcycling y la economía circular te muestran cómo crear valor a partir de lo descartado.\nCon creatividad puedes convertirte en un agente de cambio real desde tu propio hogar.",
+  3: "La energía mueve el mundo, pero no toda se produce con el mismo impacto ambiental.\nConoce las fuentes renovables: solar, eólica, hidráulica y geotérmica, y cómo nos benefician.\nEntenderás por qué los combustibles fósiles son la principal causa del cambio climático actual.\nCambiar a bombillas LED puede reducir el consumo energético de tu casa hasta un 80%.\nLas ciudades del futuro ya se diseñan con techos solares, bicicletas y baterías comunitarias.\nTú puedes ser parte de la transición energética tomando decisiones más limpias cada día.",
+  4: "La contaminación afecta el aire, el agua, el suelo y hasta el silencio que nos rodea.\nDescubrirás los tipos de contaminación: smog, pesticidas, plásticos y contaminación sonora.\nRespirar aire contaminado aumenta hasta 3 veces el riesgo de enfermedades respiratorias.\nLos pesticidas amenazan a las abejas, responsables del 75% de nuestra producción de alimentos.\nCada persona tiene el poder de reducir su impacto con decisiones cotidianas y conscientes.\nJuntos podemos mejorar la calidad del aire, el suelo y el agua para el futuro del planeta.",
+  5: "La biodiversidad es la red de vida que sostiene todos los ecosistemas de la Tierra.\nExisten entre 8 y 10 millones de especies, pero solo conocemos el 20% de ellas.\nMás de 40,000 especies están en peligro: aprende qué las amenaza y cómo ayudar.\nLos bosques tropicales cubren el 7% del planeta pero albergan el 50% de las especies.\nPlantar árboles nativos y crear jardines para abejas tiene un impacto local enorme.\nConservar la naturaleza empieza en tu barrio y se extiende a todo el planeta vivo.",
+  6: "La huella de carbono mide el impacto real de nuestras actividades sobre el clima global.\nDesde lo que comemos hasta cómo nos movemos, todo genera emisiones de CO₂ acumulables.\nEl promedio global es 4 toneladas por persona, pero debería bajar a menos de 2 toneladas.\nConocerás cómo compensar tus emisiones: árboles, manglares y energías limpias son clave.\nEntender el cambio climático te ayuda a tomar decisiones más informadas en tu vida diaria.\nReducir tu huella es uno de los gestos más poderosos para el futuro de nuestro planeta.",
+};
+
+const ICONOS_CATEGORIAS: Record<number, JSX.Element> = {
+  1: <IconoAgua size={32} />,
+  2: <IconoReciclaje size={32} />,
+  3: <IconoEnergia size={32} />,
+  4: <IconoContaminacion size={32} />,
+  5: <IconoBiodiversidad size={32} />,
+  6: <IconoCarbono size={32} />,
+};
+
+// ─── DATOS: UNA SOLA LECCIÓN POR CATEGORÍA ───────────────────────────────────
 
 const CATEGORIAS_BASE = [
   {
     id: 1,
-    titulo: "💧 Agua",
-    color: "#1565C0",
-    colorClaro: "#E3F2FD",
+    titulo: "Agua",
+    color: "#5BA4CF",
+    colorClaro: "#E8F4FD",
+    colorTexto: "#1A5C8A",
     lecciones: [
       {
-        id: "agua-1",
-        titulo: "¿Por qué el agua es tan valiosa?",
-        duracion: "3 min",
+        id: "agua-completa",
+        titulo: "Todo sobre el Agua",
+        duracion: "8 min",
         concepto:
-          "El agua es el recurso más importante del planeta. Solo el 3% del agua en la Tierra es dulce, y de ese porcentaje, la mayor parte está congelada en los polos.\n\n🌍 Cada persona necesita al menos 50 litros de agua al día para vivir de forma saludable.\n\n💡 Un grifo goteando puede desperdiciar hasta 30 litros de agua por día.",
-        videoYouTubeId: "HsGBBass1T0",
-        quiz: {
-          pregunta: "¿Qué porcentaje del agua en la Tierra es agua dulce?",
-          opciones: ["3%", "30%", "50%", "70%"],
-          correcta: 0,
-          retroalimentacion: "¡Exacto! Solo el 3% del agua en la Tierra es dulce. Por eso es tan importante cuidarla — es un recurso muy escaso.",
-        },
-        datoCurioso: "🐘 Un elefante adulto bebe hasta 200 litros de agua al día. ¡Eso es lo mismo que 4 personas en una semana!",
-      },
-      {
-        id: "agua-2",
-        titulo: "Cómo ahorrar agua en casa",
-        duracion: "4 min",
-        concepto:
-          "Pequeñas acciones en casa pueden ahorrar miles de litros de agua al año:\n\n🚿 Ducharse en 5 minutos en lugar de 10 ahorra 50 litros.\n🦷 Cerrar el grifo al cepillarse los dientes ahorra 12 litros por vez.\n🌱 Regar las plantas por la mañana reduce la evaporación.",
-        videoYouTubeId: "VBQ1sSBrEEg",
-        quiz: {
-          pregunta: "¿Cuántos litros se ahorran al cerrar el grifo al cepillarse los dientes?",
-          opciones: ["2 litros", "6 litros", "12 litros", "20 litros"],
-          correcta: 2,
-          retroalimentacion: "Cerrar el grifo al cepillarse los dientes ahorra 12 litros por vez. Si lo haces dos veces al día, ¡son 24 litros diarios!",
-        },
-        datoCurioso: "🧴 Para producir un jean se necesitan aproximadamente 8,000 litros de agua. ¡La ropa también tiene una huella hídrica!",
-      },
-      {
-        id: "agua-3",
-        titulo: "El ciclo del agua",
-        duracion: "5 min",
-        concepto:
-          "El ciclo del agua es el viaje continuo del agua a través de la Tierra:\n\n☀️ Evaporación: El sol calienta el agua y la convierte en vapor.\n☁️ Condensación: El vapor sube y forma nubes.\n🌧️ Precipitación: El agua cae como lluvia o nieve.\n🏞️ Escorrentía: El agua fluye hacia ríos, lagos y océanos.",
+          "El agua es el recurso más valioso del planeta. Sin ella, ninguna forma de vida sería posible.\n\nSolo el 3% del agua en la Tierra es dulce, y la mayor parte está congelada en glaciares y polos. El agua disponible para beber y usar es menos del 1% de toda el agua existente.\n\nEl ciclo del agua es el viaje continuo que recorre este recurso: el sol calienta el agua y la evapora, el vapor sube y forma nubes, luego cae como lluvia o nieve, y fluye hacia ríos, lagos y océanos para empezar de nuevo.\n\nCada persona necesita al menos 50 litros de agua al día para vivir de forma saludable. Sin embargo, millones de personas en el mundo no tienen acceso a agua limpia.\n\nSi el agua se agotara, las consecuencias serían devastadoras: no habría cultivos, los animales morirían, las ciudades colapsarían y la vida humana sería imposible en pocas semanas.\n\nAhorrar agua es más fácil de lo que parece: cerrar el grifo al cepillarte los dientes ahorra 12 litros por vez, ducharse 5 minutos en lugar de 10 ahorra 50 litros, y regar las plantas de madrugada reduce la evaporación.",
         videoYouTubeId: "al-do-HGuIk",
         quiz: {
-          pregunta: "¿Qué proceso convierte el agua líquida en vapor?",
-          opciones: ["Condensación", "Precipitación", "Evaporación", "Escorrentía"],
+          pregunta: "¿Qué porcentaje del agua de la Tierra está disponible para beber y usar?",
+          opciones: ["El 3%", "El 30%", "Menos del 1%", "El 10%"],
           correcta: 2,
-          retroalimentacion: "La evaporación es el proceso por el cual el calor del sol convierte el agua líquida en vapor de agua que sube a la atmósfera.",
+          retroalimentacion: "Aunque el 3% del agua es dulce, la mayor parte está congelada. Solo menos del 1% está disponible para el uso humano. Por eso cada gota cuenta.",
         },
-        datoCurioso: "💧 La misma agua que bebemos hoy puede haber sido bebida por un dinosaurio hace millones de años. ¡El ciclo del agua recicla el agua eternamente!",
-      },
-      {
-        id: "agua-4",
-        titulo: "Contaminación del agua",
-        duracion: "4 min",
-        concepto:
-          "El agua se contamina cuando sustancias dañinas entran en ríos, lagos y mares:\n\n🏭 Residuos industriales\n🧪 Pesticidas agrícolas\n🗑️ Basura plástica\n💊 Medicamentos mal desechados\n\nEl agua contaminada afecta a millones de personas y animales cada año.",
-        videoYouTubeId: "Tpg9y7o8Cxk",
-        quiz: {
-          pregunta: "¿Cuál de estos NO es una causa de contaminación del agua?",
-          opciones: ["Residuos industriales", "Plantar árboles", "Pesticidas agrícolas", "Basura plástica"],
-          correcta: 1,
-          retroalimentacion: "¡Plantar árboles ayuda al ambiente! Los árboles filtran el agua y previenen la erosión del suelo. Las otras opciones sí contaminan el agua.",
-        },
-        datoCurioso: "🐠 El Océano Pacífico tiene una isla de plástico del tamaño de Texas. Se llama el Gran Parche de Basura del Pacífico.",
-      },
-      {
-        id: "agua-5",
-        titulo: "Agua y biodiversidad",
-        duracion: "3 min",
-        concepto:
-          "Los ecosistemas acuáticos son hogar de millones de especies:\n\n🐟 El 50% de las especies del planeta viven en o cerca del agua.\n🌿 Los humedales filtran el agua naturalmente.\n🦈 Los océanos producen el 50% del oxígeno que respiramos.\n\nCuidar el agua es cuidar la vida en la Tierra.",
-        videoYouTubeId: "GgSAMp7wH-M",
-        quiz: {
-          pregunta: "¿Qué porcentaje del oxígeno que respiramos producen los océanos?",
-          opciones: ["10%", "25%", "50%", "80%"],
-          correcta: 2,
-          retroalimentacion: "Los océanos producen el 50% del oxígeno de la Tierra, principalmente gracias al fitoplancton. ¡Por eso son tan vitales para la vida!",
-        },
-        datoCurioso: "🦑 El calamar gigante puede medir hasta 13 metros de longitud. ¡Es uno de los animales más grandes del océano y casi nunca lo vemos!",
+        datoCurioso: "Un grifo goteando desperdicia hasta 30 litros de agua al día. En un año, eso equivale a más de 10,000 litros: suficiente para que una persona beba durante 5 años.",
       },
     ],
   },
   {
     id: 2,
-    titulo: "♻️ Reciclaje",
-    color: "#2E7D32",
-    colorClaro: "#E8F5E9",
+    titulo: "Reciclaje",
+    color: "#6BBF8E",
+    colorClaro: "#E8F8EF",
+    colorTexto: "#1A6B3C",
     lecciones: [
       {
-        id: "recicla-1",
-        titulo: "¿Qué es reciclar?",
-        duracion: "3 min",
+        id: "reciclaje-completo",
+        titulo: "Todo sobre el Reciclaje",
+        duracion: "8 min",
         concepto:
-          "Reciclar significa convertir materiales usados en nuevos productos, reduciendo el uso de recursos naturales.\n\n🟡 Amarillo: plástico y metales\n🔵 Azul: papel y cartón\n🟢 Verde: vidrio\n🔴 Rojo: residuos peligrosos\n\nCada material reciclado es un árbol o recurso que no necesitamos extraer.",
+          "Reciclar significa convertir materiales usados en nuevos productos, reduciendo la cantidad de basura y el uso de recursos naturales.\n\nLos residuos se separan por colores: el contenedor amarillo es para plásticos y metales, el azul para papel y cartón, el verde para vidrio, y el rojo para residuos peligrosos como pilas y medicamentos.\n\nUna bolsa de plástico tarda hasta 500 años en degradarse. Cada año, 8 millones de toneladas de plástico llegan a los océanos, afectando a más de 700 especies marinas.\n\nEl compostaje es otra forma poderosa de reciclar: convierte cáscaras de fruta, restos de verduras y hojas secas en abono natural para plantas. Puede reducir hasta un 30% los residuos de un hogar.\n\nEl upcycling va un paso más allá: transforma objetos viejos en algo nuevo y valioso sin necesidad de procesos industriales. Convertir una botella en maceta o una camiseta vieja en bolsa es upcycling.\n\nLa economía circular plantea un modelo donde nada se desperdicia: primero diseñar productos duraderos, luego repararlos, luego compartirlos, y solo al final reciclarlos.",
         videoYouTubeId: "thf3HKyxPa8",
         quiz: {
-          pregunta: "¿En qué contenedor va el papel y el cartón?",
-          opciones: ["Amarillo", "Azul", "Verde", "Rojo"],
-          correcta: 1,
-          retroalimentacion: "El papel y cartón van en el contenedor azul. Recuerda: amarillo para plásticos y metales, verde para vidrio.",
+          pregunta: "¿En qué contenedor van las latas y botellas de plástico?",
+          opciones: ["Azul", "Verde", "Amarillo", "Rojo"],
+          correcta: 2,
+          retroalimentacion: "Las latas y botellas de plástico van en el contenedor amarillo. El azul es para papel y cartón, el verde para vidrio, y el rojo para residuos peligrosos.",
         },
-        datoCurioso: "📰 Reciclar una tonelada de papel salva 17 árboles y ahorra 26,000 litros de agua. ¡Una pila de periódicos puede salvar un bosque!",
-      },
-      {
-        id: "recicla-2",
-        titulo: "Plástico: el enemigo invisible",
-        duracion: "5 min",
-        concepto:
-          "El plástico es uno de los materiales más usados y más difíciles de eliminar:\n\n⏳ Una bolsa de plástico tarda 500 años en degradarse.\n🌊 8 millones de toneladas de plástico llegan al mar cada año.\n🐢 El plástico afecta a más de 700 especies marinas.\n\nLa solución: reducir, reutilizar y luego reciclar.",
-        videoYouTubeId: "RS7IzU2VJIQ",
-        quiz: {
-          pregunta: "¿Cuánto tiempo tarda una bolsa de plástico en degradarse?",
-          opciones: ["10 años", "50 años", "200 años", "500 años"],
-          correcta: 3,
-          retroalimentacion: "Una bolsa de plástico tarda aproximadamente 500 años en degradarse. Por eso es tan importante reducir su uso y usar bolsas reutilizables.",
-        },
-        datoCurioso: "🦢 Se calcula que para el año 2050 habrá más plástico que peces en los océanos si no cambiamos nuestros hábitos.",
-      },
-      {
-        id: "recicla-3",
-        titulo: "Compostaje en casa",
-        duracion: "4 min",
-        concepto:
-          "El compostaje convierte residuos orgánicos en abono natural:\n\n✅ Puedes compostar: cáscaras de fruta, verduras, hojas secas, café\n❌ No compostes: carnes, lácteos, aceites\n\nEl compost resultante es perfecto para plantas y jardines, y reduce la basura hasta un 30%.",
-        videoYouTubeId: "egyNJ_3PPMI",
-        quiz: {
-          pregunta: "¿Cuál de estos SÍ se puede compostar?",
-          opciones: ["Carne de pollo", "Cáscaras de naranja", "Aceite de cocina", "Leche"],
-          correcta: 1,
-          retroalimentacion: "Las cáscaras de naranja y cualquier residuo de frutas y verduras son perfectos para compostar. Las carnes, lácteos y aceites no van al compost.",
-        },
-        datoCurioso: "🪱 Un kilo de lombrices puede procesar medio kilo de basura orgánica al día. ¡Las lombrices son las mejores recicladoras del mundo!",
-      },
-      {
-        id: "recicla-4",
-        titulo: "Upcycling: creatividad sostenible",
-        duracion: "3 min",
-        concepto:
-          "El upcycling es transformar objetos viejos en algo nuevo y valioso:\n\n🎨 Convertir botellas en macetas\n👜 Hacer bolsas con camisetas viejas\n🏮 Crear lámparas con tarros de vidrio\n\nA diferencia del reciclaje tradicional, el upcycling no requiere energía industrial y da vida nueva a los objetos.",
-        videoYouTubeId: "FfFEm4zjgE4",
-        quiz: {
-          pregunta: "¿Qué diferencia al upcycling del reciclaje tradicional?",
-          opciones: ["El upcycling usa más energía", "El upcycling no necesita energía industrial", "El upcycling solo aplica al plástico", "El upcycling produce más basura"],
-          correcta: 1,
-          retroalimentacion: "El upcycling transforma objetos directamente sin procesos industriales, lo que lo hace aún más sostenible que el reciclaje convencional.",
-        },
-        datoCurioso: "👟 La marca Adidas fabrica zapatillas hechas con plástico del océano. ¡Han reciclado millones de botellas en ropa deportiva!",
-      },
-      {
-        id: "recicla-5",
-        titulo: "Economía circular",
-        duracion: "5 min",
-        concepto:
-          "La economía circular es un modelo donde nada se desperdicia:\n\n🔄 Diseñar productos para que duren más\n🔧 Reparar en lugar de desechar\n🤝 Compartir recursos y herramientas\n♻️ Reciclar cuando ya no sea posible reparar\n\nEs la alternativa sostenible al modelo lineal: fabricar → usar → tirar.",
-        videoYouTubeId: "zCRKvDyyHmI",
-        quiz: {
-          pregunta: "¿Cuál es el último recurso en la economía circular?",
-          opciones: ["Diseñar", "Reparar", "Compartir", "Reciclar"],
-          correcta: 3,
-          retroalimentacion: "En la economía circular, reciclar es el último recurso. Primero se intenta diseñar para que dure, luego reparar, luego compartir, y solo al final reciclar.",
-        },
-        datoCurioso: "🏗️ Los Países Bajos planean ser 100% circulares para 2050. ¡Ya están remodelando ciudades enteras bajo este modelo!",
+        datoCurioso: "Reciclar una sola lata de aluminio ahorra suficiente energía para mantener encendida una bombilla LED durante 20 horas. ¡Una lata marca la diferencia!",
       },
     ],
   },
   {
     id: 3,
-    titulo: "⚡ Energía",
-    color: "#F57F17",
-    colorClaro: "#FFF9C4",
+    titulo: "Energía",
+    color: "#E8A838",
+    colorClaro: "#FEF6E4",
+    colorTexto: "#8A5A00",
     lecciones: [
       {
-        id: "energia-1",
-        titulo: "Energías renovables",
-        duracion: "5 min",
+        id: "energia-completa",
+        titulo: "Todo sobre la Energía",
+        duracion: "8 min",
         concepto:
-          "Las energías renovables provienen de fuentes naturales que se reponen solas:\n\n☀️ Solar: del sol\n💨 Eólica: del viento\n💧 Hidráulica: del agua\n🌋 Geotérmica: del calor de la Tierra\n\nA diferencia de los combustibles fósiles, no se agotan ni contaminan el aire.",
+          "La energía mueve el mundo: enciende nuestras casas, mueve los autos y hace funcionar las fábricas. Pero no toda la energía se produce de la misma manera ni con el mismo impacto.\n\nLos combustibles fósiles (petróleo, gas y carbón) se formaron hace millones de años a partir de restos de seres vivos. Al quemarlos liberan CO₂, el principal gas que calienta el planeta. Además, son limitados: en algunos siglos se agotarán.\n\nLas energías renovables provienen de fuentes que se reponen solas: la solar aprovecha la luz del sol, la eólica usa el viento, la hidráulica aprovecha el agua, y la geotérmica usa el calor interior de la Tierra.\n\nEn una sola hora, el sol envía a la Tierra más energía de la que toda la humanidad usa en un año entero. Sin embargo, aún dependemos en gran parte de los fósiles.\n\nEn casa podemos hacer mucho: usar bombillas LED (que consumen 80% menos energía), desenchufar los aparatos en standby, regular la temperatura del hogar y aprovechar la luz natural.\n\nLas ciudades del futuro ya se están construyendo con techos solares, transporte eléctrico, áreas verdes y baterías comunitarias. Copenhague planea ser carbono neutro antes del 2025.",
         videoYouTubeId: "1kUE0BZtTRc",
-        quiz: {
-          pregunta: "¿Cuál de estas NO es una energía renovable?",
-          opciones: ["Solar", "Eólica", "Carbón", "Hidráulica"],
-          correcta: 2,
-          retroalimentacion: "El carbón es un combustible fósil que tarda millones de años en formarse. Las energías renovables como la solar, eólica e hidráulica se reponen naturalmente.",
-        },
-        datoCurioso: "☀️ En una hora, el sol envía a la Tierra más energía de la que toda la humanidad usa en un año entero.",
-      },
-      {
-        id: "energia-2",
-        titulo: "Ahorro energético en casa",
-        duracion: "3 min",
-        concepto:
-          "Pequeños cambios en casa reducen mucho el consumo de energía:\n\n💡 Usar bombillas LED (usan 80% menos energía)\n🌡️ Regular el termostato a 20°C en invierno\n🔌 Desenchufar aparatos en standby\n🌅 Aprovechar la luz natural\n\nUna casa eficiente puede reducir su consumo hasta un 40%.",
-        videoYouTubeId: "9e5qjuuYDrg",
         quiz: {
           pregunta: "¿Cuánta energía menos consumen las bombillas LED respecto a las tradicionales?",
           opciones: ["20% menos", "50% menos", "80% menos", "95% menos"],
           correcta: 2,
-          retroalimentacion: "Las bombillas LED consumen aproximadamente un 80% menos de energía que las bombillas incandescentes tradicionales. ¡Un cambio pequeño con gran impacto!",
+          retroalimentacion: "Las bombillas LED consumen un 80% menos de energía que las incandescentes y duran hasta 25 veces más. Cambiar una bombilla es un pequeño gesto con gran impacto.",
         },
-        datoCurioso: "📺 Un televisor en modo standby puede consumir hasta el 10% de su energía total anual. ¡Apagarlo del todo importa!",
-      },
-      {
-        id: "energia-3",
-        titulo: "Los combustibles fósiles",
-        duracion: "4 min",
-        concepto:
-          "Los combustibles fósiles (petróleo, gas y carbón) se formaron hace millones de años:\n\n🦕 Se forman de restos de seres vivos bajo presión durante millones de años\n🏭 Al quemarlos, liberan CO₂ que calienta el planeta\n⚠️ Son limitados: se agotarán en los próximos siglos\n\nSu uso excesivo es la principal causa del cambio climático.",
-        videoYouTubeId: "zaXBVYr9Iy0",
-        quiz: {
-          pregunta: "¿Cuál es el principal problema de los combustibles fósiles?",
-          opciones: ["Son muy costosos", "Son difíciles de transportar", "Liberan CO₂ y son limitados", "Solo funcionan de noche"],
-          correcta: 2,
-          retroalimentacion: "Los combustibles fósiles liberan CO₂ al quemarse, causando el efecto invernadero, y además son limitados — se agotarán. Por eso debemos transitar a renovables.",
-        },
-        datoCurioso: "🛢️ Se estima que el mundo usa en un año la misma cantidad de petróleo que tardó 1 millón de años en formarse. ¡Así de rápido los consumimos!",
-      },
-      {
-        id: "energia-4",
-        titulo: "El futuro: ciudades sostenibles",
-        duracion: "5 min",
-        concepto:
-          "Las ciudades del futuro serán muy diferentes a las de hoy:\n\n🏢 Edificios que generan su propia energía solar\n🚲 Transporte eléctrico y bicicletas\n🌳 Más áreas verdes y techos jardín\n🔋 Almacenamiento de energía en baterías comunitarias\n\nAlgunas ciudades como Copenhague ya están camino a ser carbono neutro.",
-        videoYouTubeId: "5EATs9Gc4P4",
-        quiz: {
-          pregunta: "¿Qué ciudad está camino a ser carbono neutro?",
-          opciones: ["Nueva York", "Copenhague", "Tokio", "Buenos Aires"],
-          correcta: 1,
-          retroalimentacion: "Copenhague, la capital de Dinamarca, tiene como meta ser la primera ciudad carbono neutro del mundo. ¡Ya lleva años trabajando en ello!",
-        },
-        datoCurioso: "🌿 Los techos jardín de una ciudad pueden reducir la temperatura urbana hasta 3°C y absorber lluvia para evitar inundaciones.",
+        datoCurioso: "Un televisor en modo standby puede consumir hasta el 10% de su energía anual total sin que nadie lo esté usando. Apagarlo del todo del enchufe sí importa.",
       },
     ],
   },
   {
     id: 4,
-    titulo: "🌫️ Contaminación",
-    color: "#6D4C41",
-    colorClaro: "#EFEBE9",
+    titulo: "Contaminación",
+    color: "#A0856A",
+    colorClaro: "#F5EDE5",
+    colorTexto: "#5C3A1E",
     lecciones: [
       {
-        id: "contam-1",
-        titulo: "Tipos de contaminación",
-        duracion: "4 min",
+        id: "contaminacion-completa",
+        titulo: "Todo sobre la Contaminación",
+        duracion: "8 min",
         concepto:
-          "La contaminación afecta diferentes partes del planeta:\n\n🌬️ Aire: gases, humo y partículas\n💧 Agua: químicos, plásticos y bacterias\n🌱 Suelo: pesticidas, metales y basura\n🔊 Sonora: ruido excesivo que daña la salud\n🔆 Lumínica: luz artificial que altera animales nocturnos",
+          "La contaminación ocurre cuando sustancias dañinas entran en el aire, el agua, el suelo o el entorno de forma que perjudican a los seres vivos.\n\nExisten varios tipos: la contaminación del aire viene de gases de vehículos y fábricas, la del agua de químicos y plásticos, la del suelo de pesticidas y basura. También existe la contaminación sonora (ruido excesivo) y la lumínica (luz artificial que desorienta a animales nocturnos).\n\nEl smog es la mezcla de humo y niebla que cubre muchas ciudades. Respirar aire contaminado puede causar asma, problemas cardíacos y hasta cáncer de pulmón. Las ciudades con más smog tienen hasta 3 veces más enfermedades respiratorias.\n\nLos pesticidas usados en agricultura matan plagas pero también dañan a las abejas, responsables de la polinización del 75% de nuestros cultivos. Sin abejas, perderíamos manzanas, fresas, almendras y cientos de alimentos.\n\nCada uno de nosotros puede reducir la contaminación: caminar o ir en bici en distancias cortas, llevar bolsa propia al mercado, comprar productos locales y evitar quemar basura.\n\nSi la contaminación no se controla, las consecuencias son graves: ecosistemas destruidos, enfermedades masivas, extinción de especies y un planeta cada vez menos habitable.",
         videoYouTubeId: "e6rouB-C-2Q",
         quiz: {
-          pregunta: "¿Cuál de estos es un ejemplo de contaminación sonora?",
-          opciones: ["Humo de fábricas", "Pesticides en el suelo", "Ruido excesivo del tráfico", "Plástico en el mar"],
-          correcta: 2,
-          retroalimentacion: "La contaminación sonora es el exceso de ruido, como el tráfico intenso o la maquinaria. Afecta la salud humana y el comportamiento de los animales.",
-        },
-        datoCurioso: "🐦 La contaminación lumínica hace que millones de aves migratorias se desorientes cada año. ¡Las luces de las ciudades confunden su brújula natural!",
-      },
-      {
-        id: "contam-2",
-        titulo: "Smog y calidad del aire",
-        duracion: "3 min",
-        concepto:
-          "El smog es una mezcla de humo y niebla que contamina el aire de las ciudades:\n\n🚗 Gases de vehículos\n🏭 Emisiones industriales\n🔥 Quema de basura\n\nRespirar aire contaminado puede causar asma, problemas cardíacos y cáncer de pulmón. Las ciudades con más smog tienen hasta 3 veces más enfermedades respiratorias.",
-        videoYouTubeId: "GVBeY1jSG9k",
-        quiz: {
-          pregunta: "¿Qué enfermedad se relaciona directamente con respirar aire contaminado?",
-          opciones: ["Gripe", "Asma", "Diabetes", "Artritis"],
+          pregunta: "¿Qué consecuencia tiene la pérdida de abejas por los pesticidas?",
+          opciones: [
+            "Más flores en el campo",
+            "Se pierde el 75% de la polinización de cultivos",
+            "Los ríos se limpian solos",
+            "Bajan los precios de los alimentos",
+          ],
           correcta: 1,
-          retroalimentacion: "El asma es una de las enfermedades más directamente relacionadas con la contaminación del aire. Las partículas finas irritan los pulmones y dificultan la respiración.",
+          retroalimentacion: "Las abejas polinizan el 75% de nuestros cultivos de alimentos. Sin ellas, perderíamos frutas, verduras y semillas. Los pesticidas son una amenaza directa a nuestra cadena alimentaria.",
         },
-        datoCurioso: "😷 La ciudad de Delhi en India tiene días en que el aire es tan contaminado que equivale a fumar 10 cigarrillos solo por respirar. ¡El aire limpio es un lujo!",
-      },
-      {
-        id: "contam-3",
-        titulo: "Pesticidas y suelo",
-        duracion: "4 min",
-        concepto:
-          "Los pesticidas son químicos usados en agricultura para eliminar plagas, pero tienen efectos secundarios:\n\n🐝 Matan insectos polinizadores como las abejas\n🌱 Dañan la microbiota del suelo\n💧 Se filtran al agua subterránea\n\nLa agricultura orgánica evita pesticidas y usa métodos naturales para proteger los cultivos.",
-        videoYouTubeId: "hFCsqSqfE14",
-        quiz: {
-          pregunta: "¿Qué animales polinizadores se ven más afectados por los pesticidas?",
-          opciones: ["Pájaros", "Abejas", "Peces", "Tortugas"],
-          correcta: 1,
-          retroalimentacion: "Las abejas son los principales polinizadores del planeta y son muy vulnerables a los pesticidas. Sin abejas, el 75% de los cultivos de alimentos no podría reproducirse.",
-        },
-        datoCurioso: "🍎 Sin abejas, desaparecerían almendras, manzanas, fresas y cientos de frutas. ¡Un tercio de nuestra comida depende de su trabajo de polinización!",
-      },
-      {
-        id: "contam-4",
-        titulo: "Qué podemos hacer",
-        duracion: "3 min",
-        concepto:
-          "Cada persona puede reducir la contaminación con acciones cotidianas:\n\n🚶 Caminar o usar bicicleta en vez de auto\n🛍️ Llevar bolsa propia al mercado\n🌿 Comprar productos locales y orgánicos\n💡 Reportar focos de contaminación en tu comunidad\n📢 Hablar con familiares sobre el tema\n\n¡El cambio empieza en casa y en la escuela!",
-        videoYouTubeId: "pHnFNwrpCy8",
-        quiz: {
-          pregunta: "¿Cuál de estas acciones reduce la contaminación del aire?",
-          opciones: ["Usar el auto para distancias cortas", "Andar en bicicleta", "Quemar basura en casa", "Dejar el motor encendido"],
-          correcta: 1,
-          retroalimentacion: "Usar la bicicleta en lugar del auto elimina emisiones de CO₂ y otros gases contaminantes. Para distancias cortas, ¡la bici es más rápida, barata y limpia!",
-        },
-        datoCurioso: "🚴 Si el 10% de los viajes cortos en auto se hicieran en bicicleta, las ciudades reducirían su contaminación del aire hasta en un 11%.",
+        datoCurioso: "En Delhi, India, hay días en que el aire está tan contaminado que respirar equivale a fumar 10 cigarrillos. El aire limpio es un lujo que millones de personas no tienen.",
       },
     ],
   },
   {
     id: 5,
-    titulo: "🦋 Biodiversidad",
-    color: "#7B1FA2",
-    colorClaro: "#F3E5F5",
+    titulo: "Biodiversidad",
+    color: "#B07ACC",
+    colorClaro: "#F5EEF9",
+    colorTexto: "#5C2D7A",
     lecciones: [
       {
-        id: "bio-1",
-        titulo: "¿Qué es la biodiversidad?",
-        duracion: "3 min",
+        id: "biodiversidad-completa",
+        titulo: "Todo sobre la Biodiversidad",
+        duracion: "8 min",
         concepto:
-          "La biodiversidad es la variedad de vida en la Tierra:\n\n🌿 Diversidad de especies: plantas, animales, hongos, bacterias\n🧬 Diversidad genética: variación dentro de cada especie\n🌎 Diversidad de ecosistemas: selvas, océanos, desiertos\n\nActualmente, el planeta tiene entre 8 y 10 millones de especies, ¡y solo conocemos el 20% de ellas!",
+          "La biodiversidad es la variedad de vida en la Tierra: incluye todas las especies de plantas, animales, hongos y bacterias, la diversidad genética dentro de cada especie, y la diversidad de ecosistemas como selvas, océanos y desiertos.\n\nSe estima que existen entre 8 y 10 millones de especies en el planeta, pero los científicos solo han identificado el 20% de ellas. La mayor parte de la vida en la Tierra aún es desconocida.\n\nLos bosques tropicales son el ecosistema más biodiverso: aunque cubren solo el 7% de la superficie terrestre, albergan el 50% de todas las especies conocidas. Un solo árbol del Amazonas puede tener más especies de hormigas que toda Gran Bretaña.\n\nActualmente, más de 40,000 especies están en peligro de extinción. Las principales causas son la destrucción del hábitat, la caza ilegal, la contaminación y el cambio climático.\n\nPerder una especie rompe cadenas enteras: si desaparece una planta, desaparecen los insectos que la polinizan, luego los pájaros que comen esos insectos, y así sucesivamente.\n\nPodemos ayudar plantando árboles nativos, creando jardines para polinizadores, no comprando productos de especies protegidas y apoyando reservas naturales cercanas.",
         videoYouTubeId: "GK_vRtHJZu4",
-        quiz: {
-          pregunta: "¿Cuántas especies se estima que existen en la Tierra?",
-          opciones: ["Menos de 1 millón", "Entre 8 y 10 millones", "Exactamente 5 millones", "Más de 50 millones"],
-          correcta: 1,
-          retroalimentacion: "Se estima que existen entre 8 y 10 millones de especies en la Tierra, pero los científicos solo han identificado alrededor del 20% de ellas. ¡El planeta aún guarda muchos secretos!",
-        },
-        datoCurioso: "🦠 Hay más bacterias en tu cuerpo que células humanas. ¡La biodiversidad empieza literalmente dentro de ti!",
-      },
-      {
-        id: "bio-2",
-        titulo: "Especies en peligro",
-        duracion: "4 min",
-        concepto:
-          "Actualmente, más de 40,000 especies están en peligro de extinción:\n\n🐼 Panda gigante\n🦁 León africano\n🐋 Ballena azul\n🦜 Guacamayo azul\n\nLas principales causas son la destrucción del hábitat, la caza ilegal y el cambio climático. Perder una especie rompe cadenas alimentarias enteras.",
-        videoYouTubeId: "RE5wFEWfOeM",
-        quiz: {
-          pregunta: "¿Cuántas especies están actualmente en peligro de extinción?",
-          opciones: ["Más de 1,000", "Más de 5,000", "Más de 40,000", "Más de 1 millón"],
-          correcta: 2,
-          retroalimentacion: "Más de 40,000 especies están en peligro según la Lista Roja de la UICN. Cada especie perdida afecta a muchas otras con las que convive en el ecosistema.",
-        },
-        datoCurioso: "🐸 Los anfibios como las ranas son los vertebrados más amenazados del mundo. Son tan sensibles a los cambios del ambiente que actúan como alarmas del ecosistema.",
-      },
-      {
-        id: "bio-3",
-        titulo: "Los bosques tropicales",
-        duracion: "5 min",
-        concepto:
-          "Los bosques tropicales son el ecosistema con mayor biodiversidad:\n\n🌳 Cubren solo el 7% de la superficie terrestre\n🐦 Albergan el 50% de las especies del planeta\n💨 Producen el 20% del oxígeno global\n🌧️ Regulan el ciclo del agua\n\nCada año se destruye una superficie equivalente a un campo de fútbol cada segundo.",
-        videoYouTubeId: "ip_6gHMOa0U",
         quiz: {
           pregunta: "¿Qué porcentaje de las especies terrestres viven en bosques tropicales?",
           opciones: ["10%", "25%", "50%", "90%"],
           correcta: 2,
-          retroalimentacion: "A pesar de cubrir solo el 7% del planeta, los bosques tropicales albergan el 50% de todas las especies terrestres conocidas. Son el núcleo de la biodiversidad mundial.",
+          retroalimentacion: "A pesar de cubrir solo el 7% del planeta, los bosques tropicales albergan el 50% de todas las especies terrestres conocidas. Son el corazón de la biodiversidad mundial.",
         },
-        datoCurioso: "🍃 En un solo árbol del Amazonas pueden vivir más especies de hormigas que en toda Gran Bretaña. ¡La selva tropical es una megaciudad de vida!",
-      },
-      {
-        id: "bio-4",
-        titulo: "Cómo proteger la naturaleza",
-        duracion: "3 min",
-        concepto:
-          "Todos podemos ayudar a proteger la biodiversidad:\n\n🌱 Plantar árboles nativos\n🐝 Crear jardines para polinizadores\n🚫 No comprar productos de especies protegidas\n🤝 Apoyar reservas naturales\n📸 Documentar y reportar especies en apps como iNaturalist\n\n¡La conservación empieza en tu barrio y jardín!",
-        videoYouTubeId: "P7oGRi2JsQo",
-        quiz: {
-          pregunta: "¿Qué tipo de árboles es mejor plantar para ayudar a la biodiversidad local?",
-          opciones: ["Árboles exóticos importados", "Árboles de plástico decorativos", "Árboles nativos de la región", "Cualquier árbol es igual"],
-          correcta: 2,
-          retroalimentacion: "Los árboles nativos son los que más benefician a la biodiversidad local porque los animales e insectos de la región ya están adaptados a ellos.",
-        },
-        datoCurioso: "🦔 En Reino Unido, los ciudadanos que dejaron crecer el pasto sin cortar durante un mes ayudaron a recuperar poblaciones de erizos y abejas silvestres.",
+        datoCurioso: "Las ranas son consideradas el indicador más sensible de la salud de un ecosistema. Si las ranas de una zona desaparecen, es señal de que algo está muy mal en ese ambiente.",
       },
     ],
   },
   {
     id: 6,
-    titulo: "🌡️ Huella de Carbono",
-    color: "#E91E63",
-    colorClaro: "#FCE4EC",
+    titulo: "Huella de Carbono",
+    color: "#E07A9E",
+    colorClaro: "#FCEEF4",
+    colorTexto: "#7A1E42",
     lecciones: [
       {
-        id: "carbono-1",
-        titulo: "¿Qué es la huella de carbono?",
-        duracion: "3 min",
+        id: "carbono-completo",
+        titulo: "Todo sobre la Huella de Carbono",
+        duracion: "8 min",
         concepto:
-          "La huella de carbono es la cantidad de CO₂ que generamos con nuestras actividades:\n\n✈️ Un vuelo transatlántico: ~1.5 toneladas de CO₂\n🥩 Comer carne de res al año: ~600 kg de CO₂\n🚗 Usar auto un año: ~2.4 toneladas de CO₂\n💻 Usar internet: ~300 kg de CO₂ al año\n\nEl promedio global es 4 toneladas por persona. Para frenar el cambio climático debería ser menos de 2.",
-        videoYouTubeId: "8q7_aV8eLUE",
-        quiz: {
-          pregunta: "¿Cuál es el promedio global de huella de carbono por persona al año?",
-          opciones: ["1 tonelada", "4 toneladas", "10 toneladas", "20 toneladas"],
-          correcta: 1,
-          retroalimentacion: "El promedio global actual es de 4 toneladas de CO₂ por persona al año. Para limitar el calentamiento global debería bajar a menos de 2 toneladas.",
-        },
-        datoCurioso: "📧 Enviar 65 correos electrónicos tiene la misma huella de carbono que conducir 1 km en auto. ¡Hasta los emails tienen impacto ambiental!",
-      },
-      {
-        id: "carbono-2",
-        titulo: "Cambio climático explicado",
-        duracion: "5 min",
-        concepto:
-          "El cambio climático ocurre porque atrapamos más calor en la atmósfera:\n\n🌍 El efecto invernadero natural es necesario para la vida\n🏭 Las emisiones humanas lo intensifican demasiado\n🌡️ La temperatura global ha subido 1.1°C desde 1850\n🌊 Los mares suben, los glaciares se derriten\n\nCada décima de grado importa: 1.5°C vs 2°C de calentamiento hace una diferencia enorme.",
+          "La huella de carbono es la cantidad de CO₂ y otros gases de efecto invernadero que generamos con nuestras actividades diarias: lo que comemos, cómo nos transportamos, qué compramos y cómo usamos la energía.\n\nEl efecto invernadero es natural y necesario: sin él, la Tierra sería demasiado fría para la vida. El problema es que las emisiones humanas lo están intensificando demasiado, atrapando más calor del necesario.\n\nDesde 1850, la temperatura global ha subido 1.1°C. Aunque parece poco, este cambio ya está causando eventos climáticos extremos: inundaciones, sequías, huracanes más intensos y derretimiento de glaciares.\n\nEl promedio global de huella de carbono es de 4 toneladas de CO₂ por persona al año. Para frenar el cambio climático, debería bajar a menos de 2 toneladas.\n\nLo que comemos tiene un gran impacto: 1 kg de carne de res genera 27 kg de CO₂, mientras que 1 kg de vegetales genera solo 0.2 kg. Reducir el consumo de carne roja es una de las acciones más efectivas a nivel individual.\n\nPodemos compensar nuestra huella plantando árboles (cada árbol absorbe 22 kg de CO₂ al año), apoyando energías limpias y restaurando manglares, que almacenan hasta 10 veces más carbono que los bosques.",
         videoYouTubeId: "G4H1N_yXBiA",
         quiz: {
-          pregunta: "¿Cuánto ha subido la temperatura global desde 1850?",
-          opciones: ["0.1°C", "0.5°C", "1.1°C", "3°C"],
+          pregunta: "¿Cuánto CO₂ genera producir 1 kg de carne de res comparado con 1 kg de vegetales?",
+          opciones: [
+            "Es igual para ambos",
+            "La carne genera 5 veces más",
+            "La carne genera 27 kg vs 0.2 kg de vegetales",
+            "Los vegetales generan más CO₂",
+          ],
           correcta: 2,
-          retroalimentacion: "La temperatura global ha subido aproximadamente 1.1°C desde la era preindustrial. Aunque parece poco, este cambio ya está causando eventos climáticos extremos en todo el mundo.",
+          retroalimentacion: "1 kg de carne de res genera 27 kg de CO₂, mientras que 1 kg de vegetales genera apenas 0.2 kg. Comer menos carne roja es una de las acciones climáticas más poderosas que puedes tomar.",
         },
-        datoCurioso: "🏔️ El glaciar del Kilimanjaro en África ha perdido el 85% de su hielo desde 1912. Si continúa el ritmo actual, desaparecerá completamente antes del 2040.",
-      },
-      {
-        id: "carbono-3",
-        titulo: "Tu huella en la comida",
-        duracion: "4 min",
-        concepto:
-          "Lo que comemos tiene un gran impacto en nuestra huella de carbono:\n\n🥩 1 kg de carne de res = 27 kg de CO₂\n🍗 1 kg de pollo = 6.9 kg de CO₂\n🥛 1 litro de leche = 3.2 kg de CO₂\n🍎 1 kg de manzanas = 0.4 kg de CO₂\n🥦 1 kg de vegetales = 0.2 kg de CO₂\n\nComer menos carne roja es una de las formas más efectivas de reducir tu huella.",
-        videoYouTubeId: "nUnJQWO4YJY",
-        quiz: {
-          pregunta: "¿Cuál alimento tiene menor huella de carbono por kilo?",
-          opciones: ["Carne de res", "Pollo", "Leche", "Vegetales"],
-          correcta: 3,
-          retroalimentacion: "Los vegetales tienen la huella de carbono más baja, alrededor de 0.2 kg de CO₂ por kilo. La carne de res es la más alta con 27 kg. ¡Comer más verduras es una de las mejores acciones climáticas!",
-        },
-        datoCurioso: "🌱 Si toda la humanidad fuera vegetariana un día a la semana, reduciríamos las emisiones en el equivalente a sacar 273 millones de autos de circulación.",
-      },
-      {
-        id: "carbono-4",
-        titulo: "Compensar mi huella",
-        duracion: "3 min",
-        concepto:
-          "Además de reducir emisiones, podemos compensar las que no podemos evitar:\n\n🌳 Plantar árboles (1 árbol absorbe ~22 kg de CO₂ al año)\n🌊 Restaurar manglares (almacenan 5x más carbono que los bosques)\n💨 Apoyar proyectos de energía limpia\n🌾 Financiar agricultura regenerativa\n\nLa meta es llegar a cero emisiones netas: lo que emitimos = lo que absorbemos.",
-        videoYouTubeId: "VNG-oA6LTU0",
-        quiz: {
-          pregunta: "¿Cuánto CO₂ absorbe un árbol al año aproximadamente?",
-          opciones: ["1 kg", "5 kg", "22 kg", "100 kg"],
-          correcta: 2,
-          retroalimentacion: "Un árbol adulto absorbe aproximadamente 22 kg de CO₂ al año. Para compensar la huella promedio de una persona se necesitarían plantar unos 180 árboles.",
-        },
-        datoCurioso: "🌊 Los manglares cubren menos del 1% de los océanos pero almacenan hasta 10 veces más carbono que los bosques tropicales. ¡Son los superhéroes del clima!",
+        datoCurioso: "Si toda la humanidad fuera vegetariana un día a la semana, reduciríamos las emisiones globales en el equivalente a sacar 273 millones de autos de circulación durante un año.",
       },
     ],
   },
@@ -468,7 +279,6 @@ type CategoriaConProgreso = typeof CATEGORIAS_BASE[0] & {
 // ─── COMPONENTE ───────────────────────────────────────────────────────────────
 
 export default function AprenderScreen() {
-  const [categoriaAbierta, setCategoriaAbierta] = useState<number | null>(null);
   const [leccionActiva, setLeccionActiva] = useState<{
     lecciones: Leccion[];
     indice: number;
@@ -476,7 +286,6 @@ export default function AprenderScreen() {
   const [categorias, setCategorias] = useState<CategoriaConProgreso[]>([]);
   const [cargando, setCargando] = useState(true);
 
-  // Cargar progreso desde Firebase
   const cargarProgreso = async () => {
     try {
       const auth = getAuth();
@@ -485,13 +294,19 @@ export default function AprenderScreen() {
 
       if (user) {
         const db = getFirestore();
-        const snap = await getDocs(
+
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Timeout")), 5000)
+        );
+
+        const fetchPromise = getDocs(
           collection(db, "usuarios", user.uid, "leccionesCompletadas")
         );
+
+        const snap = await Promise.race([fetchPromise, timeoutPromise]);
         snap.forEach((doc) => completadasIds.add(doc.id));
       }
 
-      // Calcular progreso real por categoría
       const conProgreso: CategoriaConProgreso[] = CATEGORIAS_BASE.map((cat) => {
         const leccionesConEstado = cat.lecciones.map((lec) => ({
           ...lec,
@@ -512,7 +327,6 @@ export default function AprenderScreen() {
       setCategorias(conProgreso);
     } catch (error) {
       console.error("Error cargando progreso:", error);
-      // Si falla Firebase, mostrar datos sin progreso
       setCategorias(
         CATEGORIAS_BASE.map((cat) => ({
           ...cat,
@@ -531,23 +345,18 @@ export default function AprenderScreen() {
     cargarProgreso();
   }, []);
 
-  // Recargar progreso al cerrar el modal
   const handleCerrarModal = () => {
     setLeccionActiva(null);
     cargarProgreso();
-  };
-
-  const toggleCategoria = (id: number) => {
-    setCategoriaAbierta(categoriaAbierta === id ? null : id);
   };
 
   return (
     <View style={styles.container}>
       {/* HEADER */}
       <LinearGradient
-        colors={["#B3E5FC", "#E8BBD9"]}
+        colors={["#B8E8D8", "#C5DCF5", "#F2C4DE", "#D9C8F0"]}
         start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={styles.header}
       >
         <TouchableOpacity
@@ -557,18 +366,23 @@ export default function AprenderScreen() {
           }}
           style={styles.backBtn}
         >
-          <Ionicons name="arrow-back" size={24} color="#1565C0" />
+          <Ionicons name="arrow-back" size={22} color="#4A7C6F" />
         </TouchableOpacity>
-        <Text style={styles.headerTitulo}>📚 Aprender</Text>
+        <Text style={styles.headerTitulo}>Aprender</Text>
         <View style={{ width: 40 }} />
       </LinearGradient>
 
       {/* INTRODUCCIÓN */}
-      <View style={styles.introBox}>
+      <LinearGradient
+        colors={["#EAF6F1", "#EDF4FC", "#FAF0F6"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.introBox}
+      >
         <Text style={styles.introTexto}>
-          🌱 Explora temas ambientales, ve videos, responde quizzes y desbloquea datos curiosos
+          Explora temas ambientales, ve videos, responde quizzes y descubre datos curiosos del planeta
         </Text>
-      </View>
+      </LinearGradient>
 
       {/* LISTA */}
       <ScrollView
@@ -578,108 +392,95 @@ export default function AprenderScreen() {
       >
         {cargando ? (
           <View style={styles.cargandoBox}>
-            <Text style={styles.cargandoTexto}>Cargando progreso... 🌱</Text>
+            <Text style={styles.cargandoTexto}>Cargando progreso...</Text>
           </View>
         ) : (
-          categorias.map((cat) => (
-            <View key={cat.id} style={styles.categoriaCard}>
-              {/* CABECERA */}
-              <TouchableOpacity
-                style={[styles.categoriaHeader, { borderLeftColor: cat.color }]}
-                onPress={() => toggleCategoria(cat.id)}
-                activeOpacity={0.8}
-              >
-                <View style={styles.categoriaHeaderLeft}>
-                  <Text style={styles.categoriaTitulo}>{cat.titulo}</Text>
-                  <Text style={styles.categoriaSubtitulo}>
-                    {cat.leccionesCompletadas}/{cat.totalLecciones} lecciones
-                  </Text>
-                </View>
-                <View style={styles.categoriaHeaderRight}>
-                  <View style={styles.progresoCirculo}>
-                    <Text style={[styles.progresoNumero, { color: cat.color }]}>
-                      {cat.progreso}%
+          categorias.map((cat) => {
+            const leccion = cat.lecciones[0];
+            const completada = leccion?.completada ?? false;
+
+            return (
+              <View key={cat.id} style={styles.categoriaCard}>
+                {/* CABECERA */}
+                <View style={[styles.categoriaHeader, { borderLeftColor: cat.color }]}>
+                  <View style={[styles.iconoContainer, { backgroundColor: cat.colorClaro }]}>
+                    {ICONOS_CATEGORIAS[cat.id]}
+                  </View>
+
+                  <View style={styles.categoriaHeaderLeft}>
+                    <Text style={styles.categoriaTitulo}>{cat.titulo}</Text>
+                    <Text style={styles.categoriaSubtitulo}>
+                      {completada ? "Completada" : "Sin completar"} · {leccion?.duracion ?? ""}
                     </Text>
                   </View>
-                  <Ionicons
-                    name={categoriaAbierta === cat.id ? "chevron-up" : "chevron-down"}
-                    size={20}
-                    color="#666"
+
+                  {completada ? (
+                    <View style={[styles.badgeCompletado, { backgroundColor: cat.colorClaro }]}>
+                      <Ionicons name="checkmark-circle" size={16} color={cat.color} />
+                      <Text style={[styles.badgeCompletadoTexto, { color: cat.color }]}>
+                        Hecho
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={[styles.badgePendiente, { backgroundColor: cat.colorClaro }]}>
+                      <Text style={[styles.badgePendienteTexto, { color: cat.color }]}>
+                        Pendiente
+                      </Text>
+                    </View>
+                  )}
+                </View>
+
+                {/* BARRA DE PROGRESO */}
+                <View style={styles.barraFondo}>
+                  <View
+                    style={[
+                      styles.barraRelleno,
+                      { width: completada ? "100%" : "0%", backgroundColor: cat.color },
+                    ]}
                   />
                 </View>
-              </TouchableOpacity>
 
-              {/* BARRA DE PROGRESO */}
-              <View style={styles.barraFondo}>
-                <View
-                  style={[
-                    styles.barraRelleno,
-                    { width: `${cat.progreso}%`, backgroundColor: cat.color },
-                  ]}
-                />
-              </View>
-
-              {/* LECCIONES */}
-              {categoriaAbierta === cat.id && (
-                <View style={styles.leccionesContainer}>
-                  {cat.lecciones.map(
-                    (
-                      leccion: CategoriaConProgreso["lecciones"][number],
-                      index
-                    ) => (
-                    <TouchableOpacity
-                      key={leccion.id}
-                      style={[
-                        styles.leccionItem,
-                        leccion.completada && { backgroundColor: cat.colorClaro },
-                      ]}
-                      onPress={() =>
-                        setLeccionActiva({
-                          lecciones: cat.lecciones as Leccion[],
-                          indice: index,
-                        })
-                      }
-                      activeOpacity={0.75}
-                    >
-                      <View style={styles.leccionLeft}>
-                        <View
-                          style={[
-                            styles.leccionNumero,
-                            { backgroundColor: leccion.completada ? cat.color : "#E0E0E0" },
-                          ]}
-                        >
-                          {leccion.completada ? (
-                            <Ionicons name="checkmark" size={14} color="#fff" />
-                          ) : (
-                            <Text style={[styles.leccionNumeroTexto, { color: "#666" }]}>
-                              {index + 1}
-                            </Text>
-                          )}
-                        </View>
-                        <View style={styles.leccionInfo}>
-                          <Text
-                            style={[
-                              styles.leccionTitulo,
-                              leccion.completada && { color: cat.color },
-                            ]}
-                          >
-                            {leccion.titulo}
-                          </Text>
-                          <Text style={styles.leccionDuracion}>
-                            ⏱ {leccion.duracion}
-                            {leccion.completada ? " · ✅ Completada" : ""}
-                          </Text>
-                        </View>
-                      </View>
-                      <Ionicons name="play-circle-outline" size={24} color={cat.color} />
-                    </TouchableOpacity>
-                  ))}
+                {/* DESCRIPCIÓN */}
+                <View style={[styles.descripcionBox, { backgroundColor: cat.colorClaro }]}>
+                  <View style={[styles.descripcionBorde, { backgroundColor: cat.color }]} />
+                  <Text style={[styles.descripcionTexto, { color: cat.colorTexto }]}>
+                    {DESCRIPCIONES_CATEGORIAS[cat.id] ?? ""}
+                  </Text>
                 </View>
-              )}
-            </View>
-          ))
+
+                {/* BOTÓN INICIAR / REPASAR */}
+                <TouchableOpacity
+                  style={[
+                    styles.iniciarBtn,
+                    { backgroundColor: completada ? cat.colorClaro : cat.color },
+                  ]}
+                  onPress={() =>
+                    setLeccionActiva({
+                      lecciones: cat.lecciones as Leccion[],
+                      indice: 0,
+                    })
+                  }
+                  activeOpacity={0.8}
+                >
+                  <Ionicons
+                    name={completada ? "refresh" : "play"}
+                    size={16}
+                    color={completada ? cat.color : "#fff"}
+                  />
+                  <Text
+                    style={[
+                      styles.iniciarBtnTexto,
+                      { color: completada ? cat.color : "#fff" },
+                    ]}
+                  >
+                    {completada ? "Repasar lección" : "Iniciar lección"}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })
         )}
-        <View style={{ height: 40 }} />
+        <View style={{ height: 50 }} />
       </ScrollView>
 
       {/* MODAL */}
@@ -696,80 +497,140 @@ export default function AprenderScreen() {
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F8F9FA" },
+  container: { flex: 1, backgroundColor: "#F5F8FA" },
+
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: 52,
-    paddingBottom: 16,
+    paddingTop: 54,
+    paddingBottom: 18,
     paddingHorizontal: 20,
   },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.6)",
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "rgba(255,255,255,0.65)",
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitulo: { fontSize: 20, fontWeight: "700", color: "#1565C0" },
+  headerTitulo: {
+    fontSize: 19,
+    fontWeight: "700",
+    color: "#2E6B5E",
+    letterSpacing: 0.3,
+  },
+
   introBox: {
-    backgroundColor: "#E3F2FD",
     marginHorizontal: 16,
     marginTop: 12,
-    marginBottom: 4,
-    borderRadius: 12,
-    padding: 12,
+    marginBottom: 6,
+    borderRadius: 14,
+    padding: 14,
   },
-  introTexto: { fontSize: 13, color: "#1565C0", textAlign: "center", lineHeight: 18 },
+  introTexto: {
+    fontSize: 13,
+    color: "#4A7C6F",
+    textAlign: "center",
+    lineHeight: 19,
+    fontWeight: "500",
+  },
+
   scroll: { flex: 1 },
-  scrollContent: { padding: 16, gap: 12 },
-  cargandoBox: { padding: 40, alignItems: "center" },
-  cargandoTexto: { fontSize: 15, color: "#1565C0" },
+  scrollContent: { padding: 16, gap: 14 },
+
+  cargandoBox: { padding: 50, alignItems: "center" },
+  cargandoTexto: { fontSize: 15, color: "#6BBF8E" },
+
   categoriaCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 6,
-    elevation: 3,
+    shadowColor: "#B0C8E8",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 4,
   },
+
   categoriaHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: 16,
+    padding: 14,
     borderLeftWidth: 5,
+    gap: 12,
+  },
+  iconoContainer: {
+    width: 50,
+    height: 50,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
   },
   categoriaHeaderLeft: { flex: 1 },
-  categoriaTitulo: { fontSize: 16, fontWeight: "700", color: "#212121" },
-  categoriaSubtitulo: { fontSize: 12, color: "#757575", marginTop: 2 },
-  categoriaHeaderRight: { flexDirection: "row", alignItems: "center", gap: 10 },
-  progresoCirculo: {
-    backgroundColor: "#F5F5F5",
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  progresoNumero: { fontSize: 13, fontWeight: "700" },
-  barraFondo: { height: 4, backgroundColor: "#F0F0F0", marginHorizontal: 16, marginBottom: 4, borderRadius: 2 },
-  barraRelleno: { height: 4, borderRadius: 2 },
-  leccionesContainer: { paddingHorizontal: 12, paddingBottom: 12, paddingTop: 8, gap: 8 },
-  leccionItem: {
+  categoriaTitulo: { fontSize: 15.5, fontWeight: "700", color: "#2D2D2D" },
+  categoriaSubtitulo: { fontSize: 11.5, color: "#9E9E9E", marginTop: 2 },
+
+  badgeCompletado: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#FAFAFA",
-    borderRadius: 12,
-    padding: 12,
+    gap: 4,
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
-  leccionLeft: { flexDirection: "row", alignItems: "center", flex: 1, gap: 12 },
-  leccionNumero: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  leccionNumeroTexto: { fontSize: 12, fontWeight: "700" },
-  leccionInfo: { flex: 1 },
-  leccionTitulo: { fontSize: 14, fontWeight: "600", color: "#212121" },
-  leccionDuracion: { fontSize: 11, color: "#9E9E9E", marginTop: 2 },
+  badgeCompletadoTexto: { fontSize: 12, fontWeight: "700" },
+  badgePendiente: {
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  badgePendienteTexto: { fontSize: 12, fontWeight: "600", opacity: 0.7 },
+
+  barraFondo: {
+    height: 4,
+    backgroundColor: "#F0F0F0",
+    marginHorizontal: 16,
+    borderRadius: 2,
+  },
+  barraRelleno: { height: 4, borderRadius: 2 },
+
+  descripcionBox: {
+    flexDirection: "row",
+    marginHorizontal: 14,
+    marginTop: 12,
+    marginBottom: 12,
+    borderRadius: 12,
+    overflow: "hidden",
+    padding: 12,
+    gap: 10,
+  },
+  descripcionBorde: {
+    width: 3,
+    borderRadius: 3,
+    alignSelf: "stretch",
+    opacity: 0.6,
+  },
+  descripcionTexto: {
+    flex: 1,
+    fontSize: 12.5,
+    lineHeight: 21,
+    fontWeight: "400",
+  },
+
+  iniciarBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginHorizontal: 14,
+    marginBottom: 14,
+    borderRadius: 13,
+    paddingVertical: 13,
+  },
+  iniciarBtnTexto: {
+    fontSize: 14.5,
+    fontWeight: "700",
+  },
 });

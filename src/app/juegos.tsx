@@ -77,7 +77,7 @@ export default function JuegosScreen() {
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
-        <TouchableOpacity style={styles.btnVolver} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.btnVolver} onPress={() => router.push("/home")}>
           <MaterialCommunityIcons name="arrow-left" size={22} color={P.texto} />
         </TouchableOpacity>
 

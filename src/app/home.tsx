@@ -1,7 +1,8 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { doc, getDoc } from "firebase/firestore";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { doc, onSnapshot } from "firebase/firestore";
 import { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -22,32 +23,29 @@ const PALETA = {
   naranja:  "#FF9800",
   rosa:     "#EC4899",
 
-  // Header kawaii — más verdecito 🌿
-  headerA: "#A8E6C3",   // verde menta fuerte
-  headerB: "#B8F0D0",   // verdecito claro
-  headerC: "#C8EEFF",   // celeste suave
-  headerD: "#D9E8FF",   // azul pastel muy suave
+  headerA: "#A8E6C3",
+  headerB: "#B8F0D0",
+  headerC: "#C8EEFF",
+  headerD: "#D9E8FF",
 
-  // Pasteles suaves (fondos de tarjetas) — más saturados
-  azulPastel:    "#D0E8FF",  // azul pastel visible
-  moradoPastel:  "#E8D5F5",  // morado pastel visible
-  verdePastel:   "#C8F0D8",  // verde pastel visible
-  naranjaPastel: "#FFE5C0",  // naranja pastel visible
-  rosaPastel:    "#FFD6EC",  // rosa pastel visible
+  azulPastel:    "#D0E8FF",
+  moradoPastel:  "#E8D5F5",
+  verdePastel:   "#C8F0D8",
+  naranjaPastel: "#FFE5C0",
+  rosaPastel:    "#FFD6EC",
 
   texto:    "#1E2A4A",
   textoSub: "#6B7A99",
   blanco:   "#FFFFFF",
-  fondo:    "#F4F8FF",  // fondo general: celeste muy suave
+  fondo:    "#F4F8FF",
 };
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 interface EstadisticasUsuario {
-  puntos: number;
-  nivel: number;
-  totalCompletados: number;
-  co2Ahorrado: number;
   rachaActual: number;
+  rachaMasLarga: number;
+  totalCompletados: number;  // ✅ retos diarios completados
+  nivel: number;
 }
 
 interface RetoDelDia {
@@ -73,16 +71,16 @@ const SECCIONES = [
     textoColor: "#6B2F9E",
   },
   {
-    id: "huerto",
-    titulo: "Huerto Virtual",
+    id: "ambiente",
+    titulo: "¿Por qué debemos cuidar el ambiente?",
     imagen: require("../../assets/Huertito.png"),
     gradiente: ["#C8F0D8", "#A0DDB8"] as [string, string],
     textoColor: "#1B6B3A",
   },
   {
-    id: "progreso",
-    titulo: "Mi Progreso",
-    imagen: require("../../assets/mi_progreso.png"),
+    id: "arbol",
+    titulo: "Mi Árbol Guardián",
+    imagen: require("../../assets/miarbolg.png"),
     gradiente: ["#FFD6EC", "#F8A8D0"] as [string, string],
     textoColor: "#B5267A",
   },
@@ -125,22 +123,28 @@ function Avatar({ user }: { user: any }) {
 
 // ─── Componente principal ─────────────────────────────────────────────────────
 export default function HomeScreen() {
-  const user = auth.currentUser;
+  // ✅ Estado reactivo — auth.currentUser puede ser null al inicio en web
+  const [user, setUser] = useState<User | null>(auth.currentUser);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => setUser(u));
+    return unsub;
+  }, []);
+
   const esInvitado = user?.isAnonymous;
   const nombre = esInvitado
     ? "Invitado"
     : user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "EcoHéroe";
 
   const [stats, setStats] = useState<EstadisticasUsuario>({
-    puntos: 0,
-    nivel: 1,
-    totalCompletados: 0,
-    co2Ahorrado: 0,
     rachaActual: 0,
+    rachaMasLarga: 0,
+    totalCompletados: 0,
+    nivel: 1,
   });
   const [retoHoy, setRetoHoy] = useState<RetoDelDia | null>(null);
   const [retoCompletadoHoy, setRetoCompletadoHoy] = useState(false);
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -156,54 +160,72 @@ export default function HomeScreen() {
     const uid = user?.uid;
     if (!uid) return;
 
-    const cargar = async () => {
-      try {
-        const diaHoy = getDiaDelAnio();
-        const fechaHoy = new Date().toISOString().split("T")[0];
-        const retoId = `dia_${String(diaHoy).padStart(3, "0")}`;
+    const diaHoy = getDiaDelAnio();
+    const fechaHoy = new Date().toISOString().split("T")[0];
+    const retoId = `dia_${String(diaHoy).padStart(3, "0")}`;
 
-        const rachaSnap = await getDoc(doc(db, "usuarios", uid, "estadisticas", "racha"));
-        if (rachaSnap.exists()) {
-          const r = rachaSnap.data();
+    // ✅ onSnapshot en estadisticas/racha — se actualiza en tiempo real
+    const unsubRacha = onSnapshot(
+      doc(db, "usuarios", uid, "estadisticas", "racha"),
+      (snap) => {
+        if (snap.exists()) {
+          const r = snap.data();
           setStats({
-            puntos: r.puntosTotales ?? 0,
-            nivel: Math.floor((r.puntosTotales ?? 0) / 500) + 1,
+            rachaActual:      r.rachaActual      ?? 0,
+            rachaMasLarga:    r.rachaMasLarga    ?? 0,
+            // ✅ totalCompletados es el campo correcto (retos diarios)
             totalCompletados: r.totalCompletados ?? 0,
-            co2Ahorrado: parseFloat(((r.totalCompletados ?? 0) * 0.22).toFixed(1)),
-            rachaActual: r.rachaActual ?? 0,
+            // Nivel: 1 cada 10 retos completados
+            nivel: Math.floor((r.totalCompletados ?? 0) / 10) + 1,
           });
         }
-
-        const retoSnap = await getDoc(doc(db, "retos", retoId));
-        if (retoSnap.exists()) {
-          const d = retoSnap.data();
-          setRetoHoy({ titulo: d.titulo, categoria: d.categoria, icono: d.icono });
-        }
-
-        const progresoSnap = await getDoc(
-          doc(db, "usuarios", uid, "retosCompletados", retoId)
-        );
-        if (progresoSnap.exists()) {
-          const p = progresoSnap.data();
-          setRetoCompletadoHoy(p.fechaCompletado === fechaHoy && p.completado);
-        }
-      } catch (e) {
-        console.error("Error cargando home:", e);
-      } finally {
+        setCargando(false);
+      },
+      (err) => {
+        console.error("Error stats:", err);
         setCargando(false);
       }
-    };
+    );
 
-    cargar();
+    // ✅ onSnapshot en el reto de hoy — saber si ya lo completó
+    const unsubReto = onSnapshot(
+      doc(db, "usuarios", uid, "retosCompletados", retoId),
+      (snap) => {
+        if (snap.exists()) {
+          const p = snap.data();
+          setRetoCompletadoHoy(p.fechaCompletado === fechaHoy && p.completado);
+        } else {
+          setRetoCompletadoHoy(false);
+        }
+      }
+    );
+
+    // Reto del día (no cambia en el día, getDoc está bien aquí)
+    import("firebase/firestore").then(({ getDoc }) => {
+      getDoc(doc(db, "retos", retoId)).then((snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          setRetoHoy({ titulo: d.titulo, categoria: d.categoria, icono: d.icono });
+        }
+      });
+    });
+
+    return () => {
+      unsubRacha();
+      unsubReto();
+    };
   }, [user?.uid]);
 
-  const progresoPct = Math.min(((stats.puntos % 500) / 500) * 100, 100);
+  // ✅ Barra de progreso: avanza con retos completados (meta: 365 al año)
+  const META_ANUAL = 365;
+  const progresoPct = Math.min((stats.totalCompletados / META_ANUAL) * 100, 100);
+
   const colorReto = retoHoy ? (COLORES_CATEGORIA[retoHoy.categoria] ?? PALETA.azul) : PALETA.azul;
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
 
-      {/* ── HEADER degradado kawaii pastel ──────────────────────────────── */}
+      {/* ── HEADER ──────────────────────────────────────────────────────── */}
       <LinearGradient
         colors={[PALETA.headerA, PALETA.headerB, PALETA.headerC, PALETA.headerD]}
         style={styles.header}
@@ -224,9 +246,11 @@ export default function HomeScreen() {
               <Text style={styles.nivelText}>
                 {esInvitado
                   ? "Modo invitado"
-                  : `Nivel ${stats.nivel} · ${stats.rachaActual > 0
-                      ? `🔥 ${stats.rachaActual} días seguidos`
-                      : "EcoGuardián"}`}
+                  : `Nivel ${stats.nivel} · ${
+                      stats.rachaActual > 0
+                        ? `🔥 ${stats.rachaActual} días seguidos`
+                        : "EcoGuardián"
+                    }`}
               </Text>
             </View>
             <TouchableOpacity
@@ -241,8 +265,9 @@ export default function HomeScreen() {
           <View>
             <View style={styles.progresoInfoRow}>
               <MaterialCommunityIcons name="star-four-points" size={14} color={PALETA.morado} />
+              {/* ✅ Muestra retos completados / meta anual */}
               <Text style={styles.progresoTexto}>
-                {" "}{stats.puntos} pts · Meta: {(Math.floor(stats.puntos / 500) + 1) * 500}
+                {"  "}{stats.totalCompletados} retos · Meta: {META_ANUAL}
               </Text>
             </View>
             <View style={styles.barFondo}>
@@ -317,6 +342,7 @@ export default function HomeScreen() {
       {/* ── TU IMPACTO ────────────────────────────────────────────────── */}
       <Text style={styles.seccionTitulo}>Tu impacto</Text>
       <View style={styles.statsRow}>
+        {/* CO₂ ahorrado: estimado en 0.22 kg por reto completado */}
         <View style={[styles.statCard, { backgroundColor: PALETA.azulPastel }]}>
           <Image
             source={require("../../assets/co2_ahorrado.png")}
@@ -324,11 +350,12 @@ export default function HomeScreen() {
             resizeMode="contain"
           />
           <Text style={[styles.statNum, { color: PALETA.azul }]}>
-            {cargando ? "—" : `${stats.co2Ahorrado} kg`}
+            {`${parseFloat((stats.totalCompletados * 0.22).toFixed(1))} kg`}
           </Text>
           <Text style={[styles.statLabel, { color: PALETA.textoSub }]}>CO₂ ahorrado</Text>
         </View>
 
+        {/* ✅ Retos completados desde Firestore en tiempo real */}
         <View style={[styles.statCard, { backgroundColor: PALETA.rosaPastel }]}>
           <Image
             source={require("../../assets/retos_completado.png")}
@@ -336,7 +363,7 @@ export default function HomeScreen() {
             resizeMode="contain"
           />
           <Text style={[styles.statNum, { color: PALETA.rosa }]}>
-            {cargando ? "—" : stats.totalCompletados}
+            {stats.totalCompletados}
           </Text>
           <Text style={[styles.statLabel, { color: PALETA.textoSub }]}>Retos completados</Text>
         </View>
@@ -361,11 +388,7 @@ function BtnSeccion({ seccion }: { seccion: typeof SECCIONES[0] }) {
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
-        <Image
-          source={seccion.imagen}
-          style={styles.gridImg}
-          resizeMode="contain"
-        />
+        <Image source={seccion.imagen} style={styles.gridImg} resizeMode="contain" />
         <Text style={[styles.gridNombre, { color: seccion.textoColor }]}>
           {seccion.titulo}
         </Text>
@@ -378,7 +401,6 @@ function BtnSeccion({ seccion }: { seccion: typeof SECCIONES[0] }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: PALETA.fondo },
 
-  // HEADER
   header: {
     paddingTop: 55,
     paddingBottom: 28,
@@ -392,210 +414,99 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 18,
   },
-  saludoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  hojitaImg: {
-    width: 28,
-    height: 28,
-  },
-  // Texto oscuro sobre fondo pastel claro
+  saludoRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  hojitaImg: { width: 28, height: 28 },
   saludo: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#2D4A3E",   // verde oscuro — legible sobre cualquier pastel
+    fontSize: 22, fontWeight: "800", color: "#2D4A3E",
     textShadowColor: "rgba(255,255,255,0.6)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   nivelText: {
-    fontSize: 13,
-    color: "#5A6E7F",   // gris azulado suave
-    marginTop: 4,
-    fontWeight: "600",
-    marginLeft: 36,
+    fontSize: 13, color: "#5A6E7F", marginTop: 4,
+    fontWeight: "600", marginLeft: 36,
   },
   avatarCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 52, height: 52, borderRadius: 26,
     backgroundColor: "rgba(255,255,255,0.85)",
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: "center", justifyContent: "center",
     overflow: "hidden",
-    shadowColor: "#A78BCC",
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: "#A78BCC", shadowOpacity: 0.2,
+    shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
     elevation: 4,
   },
   avatarImg: { width: 52, height: 52, borderRadius: 26 },
   avatarGradient: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
+    width: 52, height: 52, borderRadius: 26,
+    alignItems: "center", justifyContent: "center",
   },
   avatarLetra: { color: "white", fontSize: 22, fontWeight: "bold" },
 
-  progresoInfoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 7,
-  },
-  progresoTexto: {
-    color: "#4A3A6B",   // morado oscuro — legible sobre pastel
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  barFondo: {
-    height: 10,
-    backgroundColor: "rgba(255,255,255,0.55)",
-    borderRadius: 10,
-  },
+  progresoInfoRow: { flexDirection: "row", alignItems: "center", marginBottom: 7 },
+  progresoTexto: { color: "#4A3A6B", fontSize: 13, fontWeight: "700" },
+  barFondo: { height: 10, backgroundColor: "rgba(255,255,255,0.55)", borderRadius: 10 },
   barRelleno: {
-    height: 10,
-    backgroundColor: "#A78BCC",  // lilita media para barra
-    borderRadius: 10,
-    shadowColor: "#C9B8E8",
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
+    height: 10, backgroundColor: "#A78BCC", borderRadius: 10,
+    shadowColor: "#C9B8E8", shadowOpacity: 0.5, shadowRadius: 4,
   },
 
-  // RETO DEL DÍA
   retoCard: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: "row", alignItems: "center",
     backgroundColor: PALETA.blanco,
-    margin: 16,
-    borderRadius: 22,
-    padding: 16,
-    elevation: 5,
-    shadowColor: "#A78BCC",
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
+    margin: 16, borderRadius: 22, padding: 16,
+    elevation: 5, shadowColor: "#A78BCC",
+    shadowOpacity: 0.12, shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
   },
   retoIconoBg: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
+    width: 58, height: 58, borderRadius: 18,
+    alignItems: "center", justifyContent: "center",
   },
-  retoImg: {
-    width: 42,
-    height: 42,
-  },
-  retoLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  retoLabel: {
-    fontSize: 10,
-    color: PALETA.naranja,
-    fontWeight: "800",
-    letterSpacing: 1,
-  },
-  retoTitulo: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: PALETA.texto,
-    lineHeight: 19,
-  },
+  retoImg: { width: 42, height: 42 },
+  retoLabelRow: { flexDirection: "row", alignItems: "center", marginBottom: 4 },
+  retoLabel: { fontSize: 10, color: PALETA.naranja, fontWeight: "800", letterSpacing: 1 },
+  retoTitulo: { fontSize: 14, fontWeight: "bold", color: PALETA.texto, lineHeight: 19 },
   retoPuntos: { fontSize: 11, color: "#999", marginTop: 3 },
   completadoRow: { flexDirection: "row", alignItems: "center", marginTop: 3 },
-  retoCompletadoTag: {
-    fontSize: 12,
-    color: PALETA.verde,
-    fontWeight: "700",
-  },
+  retoCompletadoTag: { fontSize: 12, color: PALETA.verde, fontWeight: "700" },
   retoBtnIr: {
-    backgroundColor: PALETA.azul,
-    borderRadius: 20,
-    width: 38,
-    height: 38,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 10,
+    backgroundColor: PALETA.azul, borderRadius: 20,
+    width: 38, height: 38, alignItems: "center",
+    justifyContent: "center", marginLeft: 10,
   },
   retoBtnOk: { backgroundColor: PALETA.verde },
 
-  // TÍTULOS
   seccionTitulo: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: PALETA.texto,
-    marginLeft: 16,
-    marginBottom: 12,
-    marginTop: 6,
+    fontSize: 17, fontWeight: "800", color: PALETA.texto,
+    marginLeft: 16, marginBottom: 12, marginTop: 6,
   },
 
-  // GRID
   gridWrap: { paddingHorizontal: 16, marginBottom: 8 },
   gridFila: { flexDirection: "row", gap: 12, marginBottom: 12 },
   gridTarjeta: {
-    flex: 1,
-    borderRadius: 22,
-    overflow: "hidden",
-    elevation: 3,
-    shadowColor: "#A78BCC",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
+    flex: 1, borderRadius: 22, overflow: "hidden",
+    elevation: 3, shadowColor: "#A78BCC",
+    shadowOpacity: 0.08, shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
   gridTarjetaGrad: {
-    padding: 18,
-    alignItems: "center",
-    minHeight: 130,
-    justifyContent: "center",
+    padding: 18, alignItems: "center",
+    minHeight: 130, justifyContent: "center",
   },
-  gridImg: {
-    width: 60,
-    height: 60,
-    marginBottom: 10,
-  },
-  gridNombre: {
-    fontSize: 13,
-    fontWeight: "800",
-    textAlign: "center",
-  },
+  gridImg: { width: 60, height: 60, marginBottom: 10 },
+  gridNombre: { fontSize: 13, fontWeight: "800", textAlign: "center" },
 
-  // STATS
   statsRow: {
-    flexDirection: "row",
-    marginHorizontal: 16,
-    gap: 12,
-    marginBottom: 10,
+    flexDirection: "row", marginHorizontal: 16,
+    gap: 12, marginBottom: 10,
   },
   statCard: {
-    flex: 1,
-    borderRadius: 22,
-    padding: 20,
-    alignItems: "center",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
+    flex: 1, borderRadius: 22, padding: 20,
+    alignItems: "center", elevation: 2,
+    shadowColor: "#000", shadowOpacity: 0.06,
+    shadowRadius: 8, shadowOffset: { width: 0, height: 3 },
   },
-  statImg: {
-    width: 48,
-    height: 48,
-  },
-  statNum: {
-    fontSize: 22,
-    fontWeight: "800",
-    marginTop: 8,
-  },
-  statLabel: {
-    fontSize: 11,
-    textAlign: "center",
-    marginTop: 4,
-    fontWeight: "700",
-  },
+  statImg: { width: 48, height: 48 },
+  statNum: { fontSize: 22, fontWeight: "800", marginTop: 8 },
+  statLabel: { fontSize: 11, textAlign: "center", marginTop: 4, fontWeight: "700" },
 });

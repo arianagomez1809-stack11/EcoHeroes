@@ -60,20 +60,23 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
-function medallaEmoji(puntaje: number, total: number): string {
+function medallaIcono(puntaje: number, total: number): {
+  name: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+  color: string;
+} {
   const pct = puntaje / total;
-  if (pct === 1) return "🏆";
-  if (pct >= 0.75) return "🥇";
-  if (pct >= 0.5) return "🥈";
-  return "🌱";
+  if (pct === 1) return { name: "trophy", color: "#F5A623" };
+  if (pct >= 0.75) return { name: "medal", color: "#F5A623" };
+  if (pct >= 0.5) return { name: "medal-outline", color: "#A0A0C0" };
+  return { name: "sprout", color: COLORS.correcto };
 }
 
 function mensajeFinal(puntaje: number, total: number): string {
   const pct = puntaje / total;
-  if (pct === 1) return "¡Perfecto! Eres un EcoHéroe experto 🌍";
-  if (pct >= 0.75) return "¡Excelente! Sabes mucho del planeta 🌿";
-  if (pct >= 0.5) return "¡Buen intento! Sigue aprendiendo 💪";
-  return "¡Ánimo! Cada intento te hace más sabio 🌱";
+  if (pct === 1) return "¡Perfecto! Eres un EcoHéroe experto";
+  if (pct >= 0.75) return "¡Excelente! Sabes mucho del planeta";
+  if (pct >= 0.5) return "¡Buen intento! Sigue aprendiendo";
+  return "¡Ánimo! Cada intento te hace más sabio";
 }
 
 // ─── Componente principal ─────────────────────────────────────────────────────
@@ -159,7 +162,7 @@ export default function JuegoTrivia() {
   if (cargando) {
     return (
       <LinearGradient colors={[COLORS.menta, COLORS.celeste]} style={styles.centered}>
-        <Text style={styles.loadingEmoji}>🌿</Text>
+        <MaterialCommunityIcons name="leaf" size={48} color={COLORS.texto} />
         <ActivityIndicator color={COLORS.texto} size="large" />
         <Text style={styles.loadingText}>Cargando curiosidades…</Text>
       </LinearGradient>
@@ -169,7 +172,7 @@ export default function JuegoTrivia() {
   if (preguntas.length === 0) {
     return (
       <LinearGradient colors={[COLORS.menta, COLORS.celeste]} style={styles.centered}>
-        <Text style={styles.loadingEmoji}>😅</Text>
+        <MaterialCommunityIcons name="emoticon-sad-outline" size={48} color={COLORS.texto} />
         <Text style={styles.loadingText}>No hay preguntas disponibles.</Text>
         <TouchableOpacity style={styles.btnPrimario} onPress={() => router.back()}>
           <Text style={styles.btnTexto}>Volver</Text>
@@ -180,7 +183,7 @@ export default function JuegoTrivia() {
 
   // ─── Pantalla de resultados ───────────────────────────────────────────────
   if (terminado) {
-    const medalla = medallaEmoji(puntaje, preguntas.length);
+    const { name: medallaName, color: medallaColor } = medallaIcono(puntaje, preguntas.length);
     const mensaje = mensajeFinal(puntaje, preguntas.length);
 
     return (
@@ -188,7 +191,7 @@ export default function JuegoTrivia() {
         <ScrollView contentContainerStyle={styles.resultadoScroll}>
           {/* Tarjeta certificado */}
           <View style={styles.certificado}>
-            <Text style={styles.certEmoji}>{medalla}</Text>
+            <MaterialCommunityIcons name={medallaName} size={64} color={medallaColor} />
             <Text style={styles.certTitulo}>¡Juego terminado!</Text>
             <Text style={styles.certMensaje}>{mensaje}</Text>
 
@@ -211,11 +214,17 @@ export default function JuegoTrivia() {
 
           {/* Botones */}
           <TouchableOpacity style={styles.btnPrimario} onPress={reiniciar}>
-            <Text style={styles.btnTexto}>🔄 Jugar de nuevo</Text>
+            <View style={styles.btnConIcono}>
+              <MaterialCommunityIcons name="refresh" size={18} color={COLORS.blanco} />
+              <Text style={styles.btnTexto}>Jugar de nuevo</Text>
+            </View>
           </TouchableOpacity>
           <TouchableOpacity style={styles.btnSecundario} onPress={() => router.replace("/juegos")}>
-             <Text style={styles.btnTextoSec}>← Volver a juegos</Text>
-             </TouchableOpacity>
+            <View style={styles.btnConIcono}>
+              <MaterialCommunityIcons name="arrow-left" size={18} color={COLORS.texto} />
+              <Text style={styles.btnTextoSec}>Volver a juegos</Text>
+            </View>
+          </TouchableOpacity>
         </ScrollView>
       </LinearGradient>
     );
@@ -225,7 +234,6 @@ export default function JuegoTrivia() {
   const pregunta = preguntas[indice];
   const progreso = (indice / preguntas.length) * 100;
 
-  // Determinar si la respuesta seleccionada es correcta
   const esCorrecta =
     respondido &&
     (pregunta.tipo === "opcion_multiple"
@@ -237,15 +245,12 @@ export default function JuegoTrivia() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.btnAtras}>
-          <Text style={styles.btnAtrasTexto}>←</Text>
+          <MaterialCommunityIcons name="arrow-left" size={20} color={COLORS.texto} />
         </TouchableOpacity>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-  <MaterialCommunityIcons
-    name="leaf-circle"
-    size={28}
-  />
-  <Text style={styles.headerTitulo}>Curiosidades</Text>
-</View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <MaterialCommunityIcons name="leaf-circle" size={28} color={COLORS.texto} />
+          <Text style={styles.headerTitulo}>Curiosidades</Text>
+        </View>
         <View style={styles.contadorBubble}>
           <Text style={styles.contadorTexto}>
             {indice + 1}/{preguntas.length}
@@ -262,7 +267,12 @@ export default function JuegoTrivia() {
         <Animated.View style={{ opacity: fadeAnim }}>
           {/* Chip de nivel */}
           <View style={[styles.nivelChip, nivelColor(pregunta.nivel)]}>
-            <Text style={styles.nivelTexto}>{nivelEmoji(pregunta.nivel)} {pregunta.nivel}</Text>
+            <MaterialCommunityIcons
+              name={nivelIcono(pregunta.nivel)}
+              size={14}
+              color={COLORS.texto}
+            />
+            <Text style={styles.nivelTexto}> {pregunta.nivel}</Text>
           </View>
 
           {/* Tarjeta de pregunta */}
@@ -300,10 +310,10 @@ export default function JuegoTrivia() {
                     {opcion}
                   </Text>
                   {respondido && i === pregunta.respuesta_correcta && (
-                    <Text style={styles.checkIcon}>✓</Text>
+                    <MaterialCommunityIcons name="check-circle" size={20} color={COLORS.correcto} />
                   )}
                   {respondido && seleccion === i && i !== pregunta.respuesta_correcta && (
-                    <Text style={styles.checkIcon}>✗</Text>
+                    <MaterialCommunityIcons name="close-circle" size={20} color={COLORS.incorrecto} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -311,7 +321,7 @@ export default function JuegoTrivia() {
           ) : (
             /* Verdadero / Falso */
             <View style={styles.vfContainer}>
-              {[true, false].map((val) => (
+              {([true, false] as boolean[]).map((val) => (
                 <TouchableOpacity
                   key={String(val)}
                   style={[
@@ -324,7 +334,11 @@ export default function JuegoTrivia() {
                   disabled={respondido}
                   activeOpacity={0.7}
                 >
-                  <Text style={styles.vfEmoji}>{val ? "✅" : "❌"}</Text>
+                  <MaterialCommunityIcons
+                    name={val ? "check-circle-outline" : "close-circle-outline"}
+                    size={36}
+                    color={val ? COLORS.correcto : COLORS.incorrecto}
+                  />
                   <Text style={styles.vfTexto}>{val ? "Verdadero" : "Falso"}</Text>
                 </TouchableOpacity>
               ))}
@@ -334,7 +348,11 @@ export default function JuegoTrivia() {
           {/* Feedback */}
           {respondido && (
             <View style={[styles.feedbackCard, esCorrecta ? styles.feedbackCorrecto : styles.feedbackIncorrecto]}>
-              <Text style={styles.feedbackEmoji}>{esCorrecta ? "🎉" : "💡"}</Text>
+              <MaterialCommunityIcons
+                name={esCorrecta ? "party-popper" : "lightbulb-on-outline"}
+                size={30}
+                color={esCorrecta ? "#2D8A4E" : "#B07D3A"}
+              />
               <Text style={styles.feedbackTitulo}>
                 {esCorrecta ? "¡Correcto!" : "¡Casi!"}
               </Text>
@@ -345,9 +363,19 @@ export default function JuegoTrivia() {
           {/* Botón siguiente */}
           {respondido && (
             <TouchableOpacity style={styles.btnSiguiente} onPress={siguiente}>
-              <Text style={styles.btnSiguienteTexto}>
-                {indice + 1 === preguntas.length ? "Ver resultados 🏆" : "Siguiente →"}
-              </Text>
+              <View style={styles.btnConIcono}>
+                {indice + 1 === preguntas.length ? (
+                  <>
+                    <Text style={styles.btnSiguienteTexto}>Ver resultados</Text>
+                    <MaterialCommunityIcons name="trophy-outline" size={18} color={COLORS.blanco} />
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.btnSiguienteTexto}>Siguiente</Text>
+                    <MaterialCommunityIcons name="arrow-right" size={18} color={COLORS.blanco} />
+                  </>
+                )}
+              </View>
             </TouchableOpacity>
           )}
         </Animated.View>
@@ -357,8 +385,8 @@ export default function JuegoTrivia() {
 }
 
 // ─── Helpers de nivel ─────────────────────────────────────────────────────────
-function nivelEmoji(nivel: string) {
-  return nivel === "facil" ? "🌱" : nivel === "medio" ? "🌿" : "🌳";
+function nivelIcono(nivel: string): React.ComponentProps<typeof MaterialCommunityIcons>["name"] {
+  return nivel === "facil" ? "sprout" : nivel === "medio" ? "leaf" : "tree";
 }
 
 function nivelColor(nivel: string) {
@@ -419,6 +447,8 @@ const styles = StyleSheet.create({
 
   // Nivel chip
   nivelChip: {
+    flexDirection: "row",
+    alignItems: "center",
     alignSelf: "flex-start",
     paddingHorizontal: 12,
     paddingVertical: 4,
@@ -475,7 +505,6 @@ const styles = StyleSheet.create({
   opcionLetra: { fontSize: 13, fontWeight: "700", color: COLORS.texto },
   opcionTexto: { flex: 1, fontSize: 15, color: COLORS.texto, lineHeight: 21 },
   opcionTextoCorrec: { fontWeight: "600", color: "#2D8A4E" },
-  checkIcon: { fontSize: 18, marginLeft: 4 },
 
   // V/F
   vfContainer: {
@@ -497,7 +526,6 @@ const styles = StyleSheet.create({
   },
   vfVerdadero: { backgroundColor: "#D4F5E2" },
   vfFalso: { backgroundColor: "#FFE8ED" },
-  vfEmoji: { fontSize: 32 },
   vfTexto: { fontSize: 15, fontWeight: "700", color: COLORS.texto },
 
   // Feedback
@@ -510,7 +538,6 @@ const styles = StyleSheet.create({
   },
   feedbackCorrecto: { backgroundColor: "#E6F9EC" },
   feedbackIncorrecto: { backgroundColor: "#FFF3E8" },
-  feedbackEmoji: { fontSize: 28 },
   feedbackTitulo: { fontSize: 16, fontWeight: "700", color: COLORS.texto },
   feedbackTexto: { fontSize: 14, color: COLORS.textoSuave, textAlign: "center", lineHeight: 20 },
 
@@ -528,7 +555,6 @@ const styles = StyleSheet.create({
   btnSiguienteTexto: { color: COLORS.blanco, fontSize: 16, fontWeight: "700" },
 
   // Loading
-  loadingEmoji: { fontSize: 48 },
   loadingText: { fontSize: 16, color: COLORS.texto, fontWeight: "600", textAlign: "center" },
 
   // Resultados
@@ -546,7 +572,6 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 8,
   },
-  certEmoji: { fontSize: 64 },
   certTitulo: { fontSize: 22, fontWeight: "800", color: COLORS.texto },
   certMensaje: { fontSize: 15, color: COLORS.textoSuave, textAlign: "center", lineHeight: 22 },
   scoreBubble: {
@@ -595,4 +620,11 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   btnTextoSec: { color: COLORS.texto, fontSize: 15, fontWeight: "600" },
+
+  // Helper para botones con icono
+  btnConIcono: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
 });

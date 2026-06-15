@@ -1,5 +1,12 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  getAuth,
+  GoogleAuthProvider,
+  setPersistence,
+} from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+import { Platform } from "react-native";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC7cGfGrgil5TN4VbzqdYP51AiM8Emmfjk",
@@ -11,8 +18,16 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export default app;
 
-import { getFirestore } from "firebase/firestore";
+let auth: ReturnType<typeof getAuth>;
+if (Platform.OS === "web") {
+  auth = getAuth(app);
+  setPersistence(auth, browserLocalPersistence);
+} else {
+  auth = getAuth(app);
+}
+
+export const googleProvider = new GoogleAuthProvider();
+export { auth };
 export const db = getFirestore(app);
+export default app;
