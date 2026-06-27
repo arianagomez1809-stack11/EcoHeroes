@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Audio } from "expo-av";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";

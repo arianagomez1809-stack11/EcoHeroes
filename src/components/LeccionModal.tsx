@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ResizeMode, Video } from "expo-av";
 import { LinearGradient } from "expo-linear-gradient";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { getAuth } from "firebase/auth";
 import { doc, getFirestore, setDoc } from "firebase/firestore";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -422,16 +422,8 @@ export default function LeccionModal({ lecciones, indiceInicial, visible, onClos
             <PasoHeader paso="video" />
             <Text style={styles.pasoTitulo}>{leccion.titulo}</Text>
             <View style={styles.videoWrapper}>
-  <Video
-    key={leccion.id}
-    source={fuenteVideo}
-    style={styles.video}
-    useNativeControls
-    resizeMode={ResizeMode.CONTAIN}
-    shouldPlay={false}
-    isLooping={false}
-  />
-</View>
+              <VideoReproductor key={leccion.id} fuente={fuenteVideo} />
+            </View>
             <BtnPrimario label="Empezar quiz" icon="help-circle" onPress={irSiguientePaso} />
           </View>
         );
@@ -653,6 +645,21 @@ export default function LeccionModal({ lecciones, indiceInicial, visible, onClos
 }
 
 // ─── SUB-COMPONENTES ──────────────────────────────────────────────────────────
+
+function VideoReproductor({ fuente }: { fuente: ReturnType<typeof require> }) {
+  const player = useVideoPlayer(fuente, (p) => {
+    p.loop = false;
+  });
+
+  return (
+    <VideoView
+      style={styles.video}
+      player={player}
+      allowsFullscreen
+      nativeControls
+    />
+  );
+}
 
 function PasoHeader({ paso }: { paso: Paso }) {
   return (

@@ -38,7 +38,10 @@
       ],
       "expo-font",
       "expo-web-browser",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-image",
+      "expo-video",
+      "@react-native-google-signin/google-signin"
     ],
     "experiments": {
       "typedRoutes": true,

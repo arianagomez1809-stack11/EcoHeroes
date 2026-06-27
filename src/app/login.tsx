@@ -1,13 +1,15 @@
 import { ModernAntiqua_400Regular, useFonts } from "@expo-google-fonts/modern-antiqua";
 import { Ionicons } from "@expo/vector-icons";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInAnonymously,
+  signInWithCredential,
   signInWithEmailAndPassword,
-  signInWithPopup,
 } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -24,7 +26,7 @@ import {
   View,
 } from "react-native";
 import { Ellipse, Path, Svg } from "react-native-svg";
-import { auth, googleProvider } from "./config/firebase";
+import { auth } from "./config/firebase";
 
 const Butterfly = ({ x = 0, y = 0, size = 30, color = "#FFB3C6" }: any) => (
   <Svg width={size} height={size} viewBox="0 0 30 30" style={{ position: "absolute", left: x, top: y }}>
@@ -65,6 +67,12 @@ export default function LoginScreen() {
   const cardOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: "161908137055-o76ehm28oanfuduhra3jqm2h324d76ni.apps.googleusercontent.com",
+    });
+  }, []);
+
+  useEffect(() => {
     Animated.loop(
       Animated.sequence([
         Animated.timing(plantBounce, { toValue: -10, duration: 900, useNativeDriver: true }),
@@ -97,14 +105,13 @@ export default function LoginScreen() {
     setLoading(true);
     setError("");
     try {
-      await signInWithPopup(auth, googleProvider);
+      await GoogleSignin.hasPlayServices();
+      const { data } = await GoogleSignin.signIn();
+      const credential = GoogleAuthProvider.credential(data?.idToken ?? null);
+      await signInWithCredential(auth, credential);
       router.replace("/home");
     } catch (e: any) {
-      if (e.code === "auth/popup-closed-by-user") {
-        setError("Cerraste la ventana de Google");
-      } else {
-        setError("Error al iniciar con Google");
-      }
+      setError("Error al iniciar con Google");
     } finally {
       setLoading(false);
     }
