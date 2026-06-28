@@ -6,7 +6,6 @@ import { router } from "expo-router";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
-  fetchSignInMethodsForEmail,
   sendPasswordResetEmail,
   signInAnonymously,
   signInWithCredential,
@@ -27,6 +26,7 @@ import {
   View,
 } from "react-native";
 import { Circle, Ellipse, Path, Svg } from "react-native-svg";
+import { useIdioma } from "../context/IdiomaContext";
 import { auth } from "./config/firebase";
 
 const Butterfly = ({ x = 0, y = 0, size = 30, color = "#FFB3C6" }: any) => (
@@ -49,7 +49,6 @@ const GoogleIcon = () => (
   </Svg>
 );
 
-// Ícono SVG de cuenta existente (persona con check)
 const IconoCuentaExiste = () => (
   <Svg width="16" height="16" viewBox="0 0 24 24">
     <Circle cx="12" cy="8" r="4" fill="#388E3C" />
@@ -58,7 +57,6 @@ const IconoCuentaExiste = () => (
   </Svg>
 );
 
-// Ícono SVG de cuenta nueva (persona con +)
 const IconoCuentaNueva = () => (
   <Svg width="16" height="16" viewBox="0 0 24 24">
     <Circle cx="10" cy="8" r="4" fill="#1565C0" />
@@ -67,7 +65,6 @@ const IconoCuentaNueva = () => (
   </Svg>
 );
 
-// Ícono SVG de nueva cuenta para el botón "Regístrate"
 const IconoRegistro = () => (
   <Svg width="18" height="18" viewBox="0 0 24 24">
     <Path d="M12 2C9.24 2 7 4.24 7 7s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5z" fill="#26A69A" />
@@ -80,6 +77,7 @@ type AuthStep = "inicio" | "password" | "register" | "forgotPassword";
 
 export default function LoginScreen() {
   const [fontsLoaded] = useFonts({ ModernAntiqua_400Regular });
+  const { t } = useIdioma();
   const [step, setStep] = useState<AuthStep>("inicio");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -103,54 +101,27 @@ export default function LoginScreen() {
   }, []);
 
   useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(plantBounce, { toValue: -10, duration: 900, useNativeDriver: true }),
-        Animated.timing(plantBounce, { toValue: 0, duration: 900, useNativeDriver: true }),
-      ])
-    ).start();
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(butterflyX1, { toValue: 20, duration: 2000, useNativeDriver: true }),
-        Animated.timing(butterflyX1, { toValue: 0, duration: 2000, useNativeDriver: true }),
-      ])
-    ).start();
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(butterflyX2, { toValue: -15, duration: 2500, useNativeDriver: true }),
-        Animated.timing(butterflyX2, { toValue: 0, duration: 2500, useNativeDriver: true }),
-      ])
-    ).start();
+    Animated.loop(Animated.sequence([
+      Animated.timing(plantBounce, { toValue: -10, duration: 900, useNativeDriver: true }),
+      Animated.timing(plantBounce, { toValue: 0, duration: 900, useNativeDriver: true }),
+    ])).start();
+    Animated.loop(Animated.sequence([
+      Animated.timing(butterflyX1, { toValue: 20, duration: 2000, useNativeDriver: true }),
+      Animated.timing(butterflyX1, { toValue: 0, duration: 2000, useNativeDriver: true }),
+    ])).start();
+    Animated.loop(Animated.sequence([
+      Animated.timing(butterflyX2, { toValue: -15, duration: 2500, useNativeDriver: true }),
+      Animated.timing(butterflyX2, { toValue: 0, duration: 2500, useNativeDriver: true }),
+    ])).start();
   }, []);
 
-  const animateTransition = (fn: () => void) => {
-    Animated.sequence([
-      Animated.timing(cardOpacity, { toValue: 0, duration: 150, useNativeDriver: true }),
-      Animated.timing(cardOpacity, { toValue: 1, duration: 150, useNativeDriver: true }),
-    ]).start();
-    setTimeout(fn, 150);
-  };
+  const animateTransition = (fn: () => void) => { fn(); };
 
-  const handleEmailChange = (t: string) => {
-    setEmail(t);
-    setError("");
-    setEmailExists(null);
-  };
-
-  const handleEmailBlur = async () => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email)) return;
-    try {
-      const methods = await fetchSignInMethodsForEmail(auth, email);
-      setEmailExists(methods.length > 0);
-    } catch {
-      setEmailExists(null);
-    }
-  };
+  const handleEmailChange = (v: string) => { setEmail(v); setError(""); setEmailExists(null); };
+  const handleEmailBlur = async () => {};
 
   const handleGoogle = async () => {
-    setLoading(true);
-    setError("");
+    setLoading(true); setError("");
     try {
       await GoogleSignin.hasPlayServices();
       const { data } = await GoogleSignin.signIn();
@@ -158,75 +129,61 @@ export default function LoginScreen() {
       await signInWithCredential(auth, credential);
       router.replace("/home");
     } catch (e: any) {
-      setError("Error al iniciar con Google");
-    } finally {
-      setLoading(false);
-    }
+      setError(t("loginErrorGoogle"));
+    } finally { setLoading(false); }
   };
 
   const handleContinuarEmail = async () => {
-    if (!email) { setError("Ingresa tu correo electrónico"); return; }
+    if (!email) { setError(t("loginErrorCorreoVacio")); return; }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) { setError("Correo no válido"); return; }
-    setError("");
-    setLoading(true);
+    if (!emailRegex.test(email)) { setError(t("loginErrorCorreoInvalido")); return; }
+    setError(""); setLoading(true);
     try {
-      const methods = await fetchSignInMethodsForEmail(auth, email);
-      setLoading(false);
-      if (methods.length > 0) {
-        animateTransition(() => setStep("password"));
-      } else {
-        animateTransition(() => setStep("register"));
-      }
+      await signInWithEmailAndPassword(auth, email, "____verificacion____");
     } catch (e: any) {
       setLoading(false);
-      if (e.code === "auth/invalid-email") {
-        setError("Correo no válido");
+      if (e.code === "auth/wrong-password" || e.code === "auth/invalid-credential") {
+        animateTransition(() => setStep("password"));
+      } else if (e.code === "auth/user-not-found" || e.code === "auth/invalid-login-credentials") {
+        animateTransition(() => setStep("register"));
+      } else if (e.code === "auth/invalid-email") {
+        setError(t("loginErrorCorreoInvalido"));
       } else {
-        setError("Algo salió mal, intenta de nuevo");
+        animateTransition(() => setStep("password"));
       }
     }
+    setLoading(false);
   };
 
   const handleLogin = async () => {
-    if (!password) { setError("Ingresa tu contraseña"); return; }
-    setError("");
-    setLoading(true);
+    if (!password) { setError(t("loginErrorPasswordVacio")); return; }
+    setError(""); setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.replace("/home");
     } catch (e: any) {
       if (e.code === "auth/wrong-password" || e.code === "auth/invalid-credential") {
-        setError("Contraseña incorrecta. Inténtalo de nuevo");
-      } else {
-        setError("Algo salió mal, intenta de nuevo");
-      }
-    } finally {
-      setLoading(false);
-    }
+        setError(t("loginErrorPasswordIncorrecta"));
+      } else { setError(t("loginErrorGeneral")); }
+    } finally { setLoading(false); }
   };
 
   const handleRegister = async () => {
-    if (!email) { setError("Ingresa tu correo electrónico"); return; }
+    if (!email) { setError(t("loginErrorCorreoVacio")); return; }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) { setError("Correo no válido"); return; }
-    if (!password) { setError("Crea una contraseña"); return; }
-    if (password.length < 6) { setError("La contraseña debe tener al menos 6 caracteres"); return; }
-    if (password !== confirmPassword) { setError("Las contraseñas no coinciden"); return; }
-    setError("");
-    setLoading(true);
+    if (!emailRegex.test(email)) { setError(t("loginErrorCorreoInvalido")); return; }
+    if (!password) { setError(t("loginCrearPasswordVacio")); return; }
+    if (password.length < 6) { setError(t("loginErrorPasswordCorta")); return; }
+    if (password !== confirmPassword) { setError(t("loginErrorPasswordNoCoincide")); return; }
+    setError(""); setLoading(true);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       router.replace("/home");
     } catch (e: any) {
       if (e.code === "auth/email-already-in-use") {
-        setError("Este correo ya está registrado");
-      } else {
-        setError("Algo salió mal, intenta de nuevo");
-      }
-    } finally {
-      setLoading(false);
-    }
+        setError(t("loginErrorCorreoRegistrado"));
+      } else { setError(t("loginErrorGeneral")); }
+    } finally { setLoading(false); }
   };
 
   const handleGuest = async () => {
@@ -235,59 +192,37 @@ export default function LoginScreen() {
       await signInAnonymously(auth);
       router.replace("/home");
     } catch (e: any) {
-      setError("Error al entrar como invitado");
-    } finally {
-      setLoading(false);
-    }
+      setError(t("loginErrorInvitado"));
+    } finally { setLoading(false); }
   };
 
   const handleForgotPassword = async () => {
-    if (!email) { setError("Ingresa tu correo electrónico"); return; }
+    if (!email) { setError(t("loginErrorCorreoVacio")); return; }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) { setError("Correo no válido"); return; }
-    setError("");
-    setLoading(true);
+    if (!emailRegex.test(email)) { setError(t("loginErrorCorreoInvalido")); return; }
+    setError(""); setLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
       setResetSent(true);
     } catch (e: any) {
-      if (e.code === "auth/user-not-found") {
-        setError("No encontramos una cuenta con ese correo");
-      } else if (e.code === "auth/invalid-email") {
-        setError("Correo no válido");
-      } else {
-        setError("Algo salió mal, intenta de nuevo");
-      }
-    } finally {
-      setLoading(false);
-    }
+      if (e.code === "auth/user-not-found") { setError(t("loginErrorCorreoNoEncontrado")); }
+      else if (e.code === "auth/invalid-email") { setError(t("loginErrorCorreoInvalido")); }
+      else { setError(t("loginErrorGeneral")); }
+    } finally { setLoading(false); }
   };
 
   const volverAInicio = () => {
-    setError("");
-    setPassword("");
-    setConfirmPassword("");
-    setEmail("");
-    setResetSent(false);
-    setEmailExists(null);
+    setError(""); setPassword(""); setConfirmPassword("");
+    setEmail(""); setResetSent(false); setEmailExists(null);
     animateTransition(() => setStep("inicio"));
   };
 
-  const irAOlvidoPassword = () => {
-    setError("");
-    setResetSent(false);
-    animateTransition(() => setStep("forgotPassword"));
-  };
+  const irAOlvidoPassword = () => { setError(""); setResetSent(false); animateTransition(() => setStep("forgotPassword")); };
 
   if (!fontsLoaded) return null;
 
   return (
-    <LinearGradient
-      colors={["#E8F5E9", "#B3E5FC", "#F8BBD9"]}
-      style={styles.container}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-    >
+    <LinearGradient colors={["#E8F5E9", "#B3E5FC", "#F8BBD9"]} style={styles.container} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
       <Animated.View style={{ transform: [{ translateX: butterflyX1 }] }}>
         <Butterfly x={20} y={80} size={35} color="#FFB3C6" />
       </Animated.View>
@@ -318,14 +253,14 @@ export default function LoginScreen() {
                   {loading ? <ActivityIndicator color="#555" /> : (
                     <>
                       <GoogleIcon />
-                      <Text style={styles.googleBtnText}>Continuar con Google</Text>
+                      <Text style={styles.googleBtnText}>{t("loginGoogle")}</Text>
                     </>
                   )}
                 </TouchableOpacity>
 
                 <View style={styles.divider}>
                   <View style={styles.dividerLine} />
-                  <Text style={styles.dividerText}>o</Text>
+                  <Text style={styles.dividerText}>{t("loginDivider")}</Text>
                   <View style={styles.dividerLine} />
                 </View>
 
@@ -333,7 +268,7 @@ export default function LoginScreen() {
                   <Ionicons name="mail-outline" size={20} color="#80CBC4" style={styles.inputIcon} />
                   <TextInput
                     style={styles.inputWithIcon}
-                    placeholder="Introduce tu email"
+                    placeholder={t("loginEmailPlaceholder")}
                     placeholderTextColor="#B0BEC5"
                     value={email}
                     onChangeText={handleEmailChange}
@@ -343,17 +278,16 @@ export default function LoginScreen() {
                   />
                 </View>
 
-                {/* Hint dinámico con íconos SVG */}
                 {emailExists === true && (
                   <View style={styles.emailHintRow}>
                     <IconoCuentaExiste />
-                    <Text style={styles.emailHintExiste}> Este correo ya tiene una cuenta.</Text>
+                    <Text style={styles.emailHintExiste}> {t("loginEmailHintExiste")}</Text>
                   </View>
                 )}
                 {emailExists === false && (
                   <View style={styles.emailHintRow}>
                     <IconoCuentaNueva />
-                    <Text style={styles.emailHintNuevo}> Correo nuevo, puedes crear una cuenta.</Text>
+                    <Text style={styles.emailHintNuevo}> {t("loginEmailHintNuevo")}</Text>
                   </View>
                 )}
 
@@ -361,34 +295,28 @@ export default function LoginScreen() {
 
                 <TouchableOpacity style={styles.mainBtn} onPress={handleContinuarEmail} disabled={loading}>
                   <LinearGradient colors={["#1a1a2e", "#16213e"]} style={styles.mainBtnGrad}>
-                    {loading
-                      ? <ActivityIndicator color="#fff" />
-                      : <Text style={styles.mainBtnText}>Continuar con correo electrónico</Text>
-                    }
+                    {loading ? <ActivityIndicator color="#fff" /> : (
+                      <Text style={styles.mainBtnText}>{t("loginContinuarEmail")}</Text>
+                    )}
                   </LinearGradient>
                 </TouchableOpacity>
 
-                {/* Botón directo a registro SIN necesitar correo */}
-                <TouchableOpacity
-                  style={styles.registerLinkBtn}
-                  onPress={() => animateTransition(() => setStep("register"))}
-                  disabled={loading}
-                >
+                <TouchableOpacity style={styles.registerLinkBtn} onPress={() => animateTransition(() => setStep("register"))} disabled={loading}>
                   <IconoRegistro />
                   <Text style={styles.registerLinkText}>
-                    ¿No tienes cuenta?{" "}
-                    <Text style={styles.registerLinkAccent}>Regístrate aquí</Text>
+                    {t("loginNoTienesCuenta")}{" "}
+                    <Text style={styles.registerLinkAccent}>{t("loginRegistrateAqui")}</Text>
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.guestBtn} onPress={handleGuest} disabled={loading}>
                   <Image source={require("../../assets/huellitas.png")} style={styles.btnIconSmall} resizeMode="contain" />
-                  <Text style={styles.guestBtnText}>Continuar como invitado</Text>
+                  <Text style={styles.guestBtnText}>{t("loginInvitado")}</Text>
                 </TouchableOpacity>
 
                 <Text style={styles.legalText}>
-                  Al continuar, aceptas los{" "}
-                  <Text style={styles.legalLink}>Términos de uso</Text>
+                  {t("loginTerminos")}{" "}
+                  <Text style={styles.legalLink}>{t("loginTerminosLink")}</Text>
                 </Text>
               </>
             )}
@@ -398,20 +326,18 @@ export default function LoginScreen() {
               <>
                 <TouchableOpacity onPress={volverAInicio} style={styles.backRow}>
                   <Ionicons name="arrow-back" size={18} color="#546E7A" />
-                  <Text style={styles.backText}>Volver</Text>
+                  <Text style={styles.backText}>{t("loginVolver")}</Text>
                 </TouchableOpacity>
-
-                <Text style={styles.stepTitle}>¡Bienvenido de vuelta!</Text>
+                <Text style={styles.stepTitle}>{t("loginBienvenido")}</Text>
                 <Text style={styles.stepEmail}>{email}</Text>
-
                 <View style={[styles.inputRow, { marginTop: 16 }]}>
                   <Ionicons name="lock-closed-outline" size={20} color="#80CBC4" style={styles.inputIcon} />
                   <TextInput
                     style={[styles.inputWithIcon, { flex: 1 }]}
-                    placeholder="Contraseña"
+                    placeholder={t("loginPasswordPlaceholder")}
                     placeholderTextColor="#B0BEC5"
                     value={password}
-                    onChangeText={(t) => { setPassword(t); setError(""); }}
+                    onChangeText={(v) => { setPassword(v); setError(""); }}
                     secureTextEntry={!showPassword}
                     autoFocus
                   />
@@ -419,22 +345,18 @@ export default function LoginScreen() {
                     <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={22} color="#80CBC4" />
                   </TouchableOpacity>
                 </View>
-
                 <TouchableOpacity onPress={irAOlvidoPassword} style={styles.forgotRow} disabled={loading}>
-                  <Text style={styles.forgotText}>¿Olvidaste tu contraseña?</Text>
+                  <Text style={styles.forgotText}>{t("loginOlvidaste")}</Text>
                 </TouchableOpacity>
-
                 {error !== "" && <Text style={styles.errorText}>{error}</Text>}
-
                 <TouchableOpacity style={styles.mainBtn} onPress={handleLogin} disabled={loading}>
                   <LinearGradient colors={["#66BB6A", "#26A69A"]} style={styles.mainBtnGrad}>
-                    {loading
-                      ? <ActivityIndicator color="#fff" />
-                      : <>
-                          <Image source={require("../../assets/cohete.png")} style={styles.btnIconSmall} resizeMode="contain" />
-                          <Text style={styles.mainBtnText}>¡Entrar!</Text>
-                        </>
-                    }
+                    {loading ? <ActivityIndicator color="#fff" /> : (
+                      <>
+                        <Image source={require("../../assets/cohete.png")} style={styles.btnIconSmall} resizeMode="contain" />
+                        <Text style={styles.mainBtnText}>{t("loginEntrar")}</Text>
+                      </>
+                    )}
                   </LinearGradient>
                 </TouchableOpacity>
               </>
@@ -445,80 +367,67 @@ export default function LoginScreen() {
               <>
                 <TouchableOpacity onPress={volverAInicio} style={styles.backRow}>
                   <Ionicons name="arrow-back" size={18} color="#546E7A" />
-                  <Text style={styles.backText}>Volver</Text>
+                  <Text style={styles.backText}>{t("loginVolver")}</Text>
                 </TouchableOpacity>
-
-                <Text style={styles.stepTitle}>¡Crea tu cuenta!</Text>
-                <Text style={styles.stepSubtitle}>Ingresa tus datos para registrarte</Text>
-
-                {/* Correo en el registro */}
+                <Text style={styles.stepTitle}>{t("loginCreaTuCuenta")}</Text>
+                <Text style={styles.stepSubtitle}>{t("loginIngresaDatos")}</Text>
                 <View style={[styles.inputRow, { marginTop: 16 }]}>
                   <Ionicons name="mail-outline" size={20} color="#80CBC4" style={styles.inputIcon} />
                   <TextInput
                     style={styles.inputWithIcon}
-                    placeholder="Correo electrónico"
+                    placeholder={t("loginCorreoPlaceholder")}
                     placeholderTextColor="#B0BEC5"
                     value={email}
-                    onChangeText={(t) => { setEmail(t); setError(""); }}
+                    onChangeText={(v) => { setEmail(v); setError(""); }}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoFocus
                   />
                 </View>
-
                 <View style={[styles.inputRow, { marginTop: 12 }]}>
                   <Ionicons name="lock-closed-outline" size={20} color="#80CBC4" style={styles.inputIcon} />
                   <TextInput
                     style={[styles.inputWithIcon, { flex: 1 }]}
-                    placeholder="Crea una contraseña"
+                    placeholder={t("loginCreaPasswordPlaceholder")}
                     placeholderTextColor="#B0BEC5"
                     value={password}
-                    onChangeText={(t) => { setPassword(t); setError(""); }}
+                    onChangeText={(v) => { setPassword(v); setError(""); }}
                     secureTextEntry={!showPassword}
                   />
                   <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
                     <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={22} color="#80CBC4" />
                   </TouchableOpacity>
                 </View>
-
                 <View style={[styles.inputRow, { marginTop: 12 }]}>
                   <Ionicons name="lock-closed-outline" size={20} color="#80CBC4" style={styles.inputIcon} />
                   <TextInput
                     style={[styles.inputWithIcon, { flex: 1 }]}
-                    placeholder="Confirma tu contraseña"
+                    placeholder={t("loginConfirmaPasswordPlaceholder")}
                     placeholderTextColor="#B0BEC5"
                     value={confirmPassword}
-                    onChangeText={(t) => { setConfirmPassword(t); setError(""); }}
+                    onChangeText={(v) => { setConfirmPassword(v); setError(""); }}
                     secureTextEntry={!showConfirmPassword}
                   />
                   <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)} style={styles.eyeBtn}>
                     <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={22} color="#80CBC4" />
                   </TouchableOpacity>
                 </View>
-
                 {error !== "" && <Text style={styles.errorText}>{error}</Text>}
-
                 <TouchableOpacity style={styles.mainBtn} onPress={handleRegister} disabled={loading}>
                   <LinearGradient colors={["#66BB6A", "#26A69A"]} style={styles.mainBtnGrad}>
-                    {loading
-                      ? <ActivityIndicator color="#fff" />
-                      : <>
-                          <Image source={require("../../assets/brote - cambiarcuenta.png")} style={styles.btnIconSmall} resizeMode="contain" />
-                          <Text style={styles.mainBtnText}>¡Crear cuenta!</Text>
-                        </>
-                    }
+                    {loading ? <ActivityIndicator color="#fff" /> : (
+                      <>
+                        <Image source={require("../../assets/brote - cambiarcuenta.png")} style={styles.btnIconSmall} resizeMode="contain" />
+                        <Text style={styles.mainBtnText}>{t("loginCrearCuenta")}</Text>
+                      </>
+                    )}
                   </LinearGradient>
                 </TouchableOpacity>
-
-                {/* Enlace para quien ya tiene cuenta */}
-                <TouchableOpacity
-                  style={styles.registerLinkBtn}
-                  onPress={() => animateTransition(() => setStep("inicio"))}
-                >
+                <TouchableOpacity style={styles.registerLinkBtn} onPress={() => animateTransition(() => setStep("inicio"))}>
                   <Ionicons name="person-outline" size={16} color="#26A69A" />
                   <Text style={styles.registerLinkText}>
-                    ¿Ya tienes cuenta?{" "}
-                    <Text style={styles.registerLinkAccent}>Inicia sesión</Text>
+                    {t("loginYaTienesCuenta")}{" "}
+                    <Text style={styles.registerLinkAccent}>{t("loginIniciarSesion")}</Text>
                   </Text>
                 </TouchableOpacity>
               </>
@@ -529,51 +438,41 @@ export default function LoginScreen() {
               <>
                 <TouchableOpacity onPress={volverAInicio} style={styles.backRow}>
                   <Ionicons name="arrow-back" size={18} color="#546E7A" />
-                  <Text style={styles.backText}>Volver</Text>
+                  <Text style={styles.backText}>{t("loginVolver")}</Text>
                 </TouchableOpacity>
-
                 {!resetSent ? (
                   <>
-                    <Text style={styles.stepTitle}>Recupera tu contraseña</Text>
-                    <Text style={styles.stepSubtitle}>
-                      Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
-                    </Text>
-
+                    <Text style={styles.stepTitle}>{t("loginRecupera")}</Text>
+                    <Text style={styles.stepSubtitle}>{t("loginRecuperaDesc")}</Text>
                     <View style={[styles.inputRow, { marginTop: 16 }]}>
                       <Ionicons name="mail-outline" size={20} color="#80CBC4" style={styles.inputIcon} />
                       <TextInput
                         style={styles.inputWithIcon}
-                        placeholder="Introduce tu email"
+                        placeholder={t("loginEmailPlaceholder")}
                         placeholderTextColor="#B0BEC5"
                         value={email}
-                        onChangeText={(t) => { setEmail(t); setError(""); }}
+                        onChangeText={(v) => { setEmail(v); setError(""); }}
                         keyboardType="email-address"
                         autoCapitalize="none"
                         autoFocus
                       />
                     </View>
-
                     {error !== "" && <Text style={styles.errorText}>{error}</Text>}
-
                     <TouchableOpacity style={styles.mainBtn} onPress={handleForgotPassword} disabled={loading}>
                       <LinearGradient colors={["#66BB6A", "#26A69A"]} style={styles.mainBtnGrad}>
-                        {loading
-                          ? <ActivityIndicator color="#fff" />
-                          : <Text style={styles.mainBtnText}>Enviar enlace de recuperación</Text>
-                        }
+                        {loading ? <ActivityIndicator color="#fff" /> : (
+                          <Text style={styles.mainBtnText}>{t("loginEnviarEnlace")}</Text>
+                        )}
                       </LinearGradient>
                     </TouchableOpacity>
                   </>
                 ) : (
                   <>
-                    <Text style={styles.stepTitle}>¡Revisa tu correo!</Text>
-                    <Text style={styles.stepSubtitle}>
-                      Te enviamos un enlace a {email} para restablecer tu contraseña. Si no lo ves, revisa también la carpeta de spam.
-                    </Text>
-
+                    <Text style={styles.stepTitle}>{t("loginRevisaCorreo")}</Text>
+                    <Text style={styles.stepSubtitle}>{t("loginRevisaCorreoDesc", email)}</Text>
                     <TouchableOpacity style={styles.mainBtn} onPress={volverAInicio}>
                       <LinearGradient colors={["#1a1a2e", "#16213e"]} style={styles.mainBtnGrad}>
-                        <Text style={styles.mainBtnText}>Volver al inicio</Text>
+                        <Text style={styles.mainBtnText}>{t("loginVolverInicio")}</Text>
                       </LinearGradient>
                     </TouchableOpacity>
                   </>
@@ -597,41 +496,21 @@ const styles = StyleSheet.create({
   titleEco: { fontSize: 42, color: "#2E7D32", letterSpacing: 1 },
   titleHeroes: { fontSize: 42, color: "#1565C0", letterSpacing: 1 },
   card: {
-    width: "100%",
-    backgroundColor: "rgba(255,255,255,0.92)",
-    borderRadius: 28,
-    padding: 24,
-    shadowColor: "#80DEEA",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 8,
+    width: "100%", backgroundColor: "rgba(255,255,255,0.92)", borderRadius: 28, padding: 24,
+    shadowColor: "#80DEEA", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 16, elevation: 8,
   },
   googleBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingVertical: 15,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: "#E0E0E0",
-    backgroundColor: "#fff",
-    marginBottom: 4,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
+    paddingVertical: 15, borderRadius: 16, borderWidth: 1.5, borderColor: "#E0E0E0",
+    backgroundColor: "#fff", marginBottom: 4,
   },
   googleBtnText: { fontSize: 15, color: "#37474F", fontWeight: "600" },
   divider: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
   dividerLine: { flex: 1, height: 1, backgroundColor: "#E0F2F1" },
   dividerText: { marginHorizontal: 12, color: "#90A4AE", fontSize: 13 },
   inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F9F9F9",
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#E0E0E0",
-    paddingHorizontal: 14,
-    marginBottom: 4,
+    flexDirection: "row", alignItems: "center", backgroundColor: "#F9F9F9",
+    borderRadius: 14, borderWidth: 1.5, borderColor: "#E0E0E0", paddingHorizontal: 14, marginBottom: 4,
   },
   inputIcon: { marginRight: 8 },
   inputWithIcon: { flex: 1, paddingVertical: 14, fontSize: 15, color: "#37474F" },
@@ -641,36 +520,16 @@ const styles = StyleSheet.create({
   emailHintExiste: { color: "#388E3C", fontSize: 12 },
   emailHintNuevo: { color: "#1565C0", fontSize: 12 },
   mainBtn: { borderRadius: 16, overflow: "hidden", marginTop: 16 },
-  mainBtnGrad: {
-    paddingVertical: 15,
-    alignItems: "center",
-    borderRadius: 16,
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 10,
-  },
+  mainBtnGrad: { paddingVertical: 15, alignItems: "center", borderRadius: 16, flexDirection: "row", justifyContent: "center", gap: 10 },
   mainBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   btnIconSmall: { width: 28, height: 28 },
-  registerLinkBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    marginTop: 14,
-  },
+  registerLinkBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 14 },
   registerLinkText: { fontSize: 13, color: "#90A4AE" },
   registerLinkAccent: { color: "#26A69A", fontWeight: "700" },
   guestBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 13,
-    borderRadius: 16,
-    backgroundColor: "#E8F5E9",
-    borderWidth: 1.5,
-    borderColor: "#C8E6C9",
-    marginTop: 12,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
+    paddingVertical: 13, borderRadius: 16, backgroundColor: "#E8F5E9",
+    borderWidth: 1.5, borderColor: "#C8E6C9", marginTop: 12,
   },
   guestBtnText: { fontSize: 14, color: "#388E3C", fontWeight: "600" },
   legalText: { fontSize: 12, color: "#90A4AE", textAlign: "center", marginTop: 16 },

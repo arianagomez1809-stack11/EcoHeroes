@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useIdioma } from '../context/IdiomaContext';
 
 const { width, height } = Dimensions.get('window');
 const W = Math.min(width, 800);
@@ -27,13 +28,13 @@ const TITLE_SIZE = Math.min(W * 0.11, 72);
 function Destello({ x, y, delay, size = 14 }: { x: number; y: number; delay: number; size?: number }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       Animated.loop(Animated.sequence([
         Animated.timing(anim, { toValue: 1, duration: 1100, useNativeDriver: true }),
         Animated.timing(anim, { toValue: 0, duration: 1100, useNativeDriver: true }),
       ])).start();
     }, delay);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, []);
   const opacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.85] });
   const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.2] });
@@ -48,6 +49,7 @@ function Destello({ x, y, delay, size = 14 }: { x: number; y: number; delay: num
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { t } = useIdioma();
   const [fontsLoaded] = useFonts({ ModernAntiqua_400Regular });
 
   const floatAnim = useRef(new Animated.Value(0)).current;
@@ -97,9 +99,9 @@ export default function WelcomeScreen() {
   const planetRotate = rotateAnim.interpolate({ inputRange: [-1, 1], outputRange: ['-5deg', '5deg'] });
 
   const features = [
-    { img: require('../../assets/mariposa.png'), color: '#7c3aed', label: 'Misiones', desc: 'Completa retos\ny ayuda al planeta' },
-    { img: require('../../assets/brote.png'), color: '#059669', label: 'Aprender', desc: 'Descubre y aprende\nsobre el medio ambiente' },
-    { img: require('../../assets/trofeo.png'), color: '#b45309', label: 'Logros', desc: 'Gana medallas\ny desbloquea logros' },
+    { img: require('../../assets/mariposa.png'), color: '#7c3aed', label: t('misiones'), desc: t('misionesDesc') },
+    { img: require('../../assets/brote.png'), color: '#059669', label: t('aprender'), desc: t('aprenderDesc') },
+    { img: require('../../assets/trofeo.png'), color: '#b45309', label: t('logros'), desc: t('logrosDesc') },
   ];
 
   return (
@@ -119,7 +121,6 @@ export default function WelcomeScreen() {
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        {/* Planeta */}
         <Animated.View style={{ transform: [{ translateY: floatAnim }, { rotate: planetRotate }] }}>
           <Image
             source={require('../../assets/planeta.png')}
@@ -128,13 +129,11 @@ export default function WelcomeScreen() {
           />
         </Animated.View>
 
-        {/* Título */}
         <View style={styles.tituloRow}>
           <Text style={[styles.tituloEco, { fontSize: TITLE_SIZE }]}>Eco</Text>
           <Text style={[styles.tituloHeroes, { fontSize: TITLE_SIZE }]}>Héroes</Text>
         </View>
 
-        {/* Eslogan */}
         <View style={styles.esloganRow}>
           <Animated.Image
             source={require('../../assets/abejamirizq.png')}
@@ -143,7 +142,7 @@ export default function WelcomeScreen() {
           />
           <View style={styles.esloganBox}>
             <Text style={[styles.esloganText, { fontSize: Math.min(W * 0.036, 16) }]}>
-              Pequeñas acciones, grandes cambios
+              {t('eslogan')}
             </Text>
           </View>
           <Animated.Image
@@ -154,10 +153,9 @@ export default function WelcomeScreen() {
         </View>
 
         <Text style={[styles.subSlogan, { fontSize: Math.min(W * 0.033, 15) }]}>
-          ¡Aprende jugando y protege nuestro hogar!
+          {t('subEslogan')}
         </Text>
 
-        {/* Tarjetas */}
         <View style={[styles.cardsRow, { gap: W * 0.025 }]}>
           {features.map((f) => (
             <View key={f.label} style={[styles.card, { borderRadius: W * 0.045 }]}>
@@ -168,7 +166,6 @@ export default function WelcomeScreen() {
           ))}
         </View>
 
-        {/* Botón */}
         <Animated.View style={[styles.btnWrapper, { width: Math.min(W * 0.88, 420), transform: [{ scale: btnScale }] }]}>
           <TouchableOpacity
             onPress={() => router.push('/login')}
@@ -184,15 +181,14 @@ export default function WelcomeScreen() {
               <Animated.Image
                 source={require('../../assets/robot.png')}
                 style={{
-                  width: ROBOT_SIZE,
-                  height: ROBOT_SIZE,
+                  width: ROBOT_SIZE, height: ROBOT_SIZE,
                   marginLeft: W * 0.02,
                   transform: [{ translateY: robotFloat }],
                 }}
                 resizeMode="contain"
               />
               <Text style={[styles.botonTexto, { fontSize: Math.min(W * 0.048, 22) }]}>
-                ¡Comenzar aventura!
+                {t('comenzarAventura')}
               </Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -206,99 +202,39 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   bg: { flex: 1, width: '100%', height: '100%' },
-  scroll: {
-    alignItems: 'center',
-    paddingTop: height * 0.04,
-    paddingHorizontal: width * 0.04,
-  },
-  tituloRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: -PLANET_SIZE * 0.12,
-    marginBottom: 4,
-  },
+  scroll: { alignItems: 'center', paddingTop: height * 0.04, paddingHorizontal: width * 0.04 },
+  tituloRow: { flexDirection: 'row', alignItems: 'center', marginTop: -PLANET_SIZE * 0.12, marginBottom: 4 },
   tituloEco: {
-    fontFamily: 'ModernAntiqua_400Regular',
-    color: '#16a34a',
-    textShadowColor: 'rgba(0,0,0,0.15)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 4,
+    fontFamily: 'ModernAntiqua_400Regular', color: '#16a34a',
+    textShadowColor: 'rgba(0,0,0,0.15)', textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 4,
   },
   tituloHeroes: {
-    fontFamily: 'ModernAntiqua_400Regular',
-    color: '#2563eb',
-    textShadowColor: 'rgba(0,0,0,0.15)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 4,
+    fontFamily: 'ModernAntiqua_400Regular', color: '#2563eb',
+    textShadowColor: 'rgba(0,0,0,0.15)', textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 4,
   },
-  esloganRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 6,
-  },
-  esloganBox: {
-    backgroundColor: 'rgba(255,255,255,0.82)',
-    borderRadius: 20,
-    paddingVertical: 7,
-    paddingHorizontal: 14,
-  },
-  esloganText: {
-    color: '#166534',
-    fontWeight: '700',
-    textAlign: 'center',
-  },
+  esloganRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  esloganBox: { backgroundColor: 'rgba(255,255,255,0.82)', borderRadius: 20, paddingVertical: 7, paddingHorizontal: 14 },
+  esloganText: { color: '#166534', fontWeight: '700', textAlign: 'center' },
   subSlogan: {
-    color: '#1e3a5f',
-    fontWeight: '600',
-    textAlign: 'center',
-    marginTop: 6,
-    textShadowColor: 'rgba(255,255,255,0.9)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 6,
+    color: '#1e3a5f', fontWeight: '600', textAlign: 'center', marginTop: 6,
+    textShadowColor: 'rgba(255,255,255,0.9)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6,
   },
-  cardsRow: {
-    flexDirection: 'row',
-    marginTop: 12,
-    width: '100%',
-    maxWidth: 500,
-  },
+  cardsRow: { flexDirection: 'row', marginTop: 12, width: '100%', maxWidth: 500 },
   card: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 5,
+    flex: 1, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center',
+    paddingVertical: 12, paddingHorizontal: 4,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 5,
   },
   cardLabel: { fontWeight: '800', textAlign: 'center', marginBottom: 3 },
   cardDesc: { color: '#4b5563', textAlign: 'center', lineHeight: 15 },
   btnWrapper: {
-    marginTop: 16,
-    shadowColor: '#6366f1',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.40,
-    shadowRadius: 16,
-    elevation: 10,
+    marginTop: 16, shadowColor: '#6366f1',
+    shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.40, shadowRadius: 16, elevation: 10,
   },
   botonTouch: { width: '100%', overflow: 'hidden' },
-  botonGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingRight: 20,
-  },
+  botonGradient: { flexDirection: 'row', alignItems: 'center', paddingRight: 20 },
   botonTexto: {
-    color: 'white',
-    fontWeight: '900',
-    letterSpacing: 0.5,
-    flex: 1,
-    textAlign: 'center',
-    textShadowColor: 'rgba(0,0,0,0.2)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+    color: 'white', fontWeight: '900', letterSpacing: 0.5, flex: 1, textAlign: 'center',
+    textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4,
   },
 });

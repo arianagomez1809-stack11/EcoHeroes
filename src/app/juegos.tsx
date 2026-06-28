@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { t } from "../constants/traducciones";
+import { useIdioma } from "../context/IdiomaContext";
 
 // ─── Paleta (igual que home.tsx) ──────────────────────────────────────────────
 const P = {
@@ -32,41 +34,40 @@ const P = {
 const JUEGOS = [
   {
     id: "juego-trivia",
-    titulo: "Curiosidades",
-    descripcion: "Pon a prueba tus conocimientos sobre el medio ambiente",
+    claveTitulo: "juegosTriviaTitulo",
+    claveDescripcion: "juegosTriviaDescripcion",
     imagen: require("../../assets/curiosidades.png"),
     gradiente: ["#E8D5F5", "#CBA8E8"] as [string, string],
     textoColor: "#6B2F9E",
     accentColor: P.morado,
     disponible: true,
-    dificultad: "Disponible",
   },
   {
     id: "juego-parejas",
-    titulo: "Memoria Verde",
-    descripcion: "Encuentra los pares de cartas con temas ecológicos",
+    claveTitulo: "juegosParejasTitulo",
+    claveDescripcion: "juegosParejasDescripcion",
     imagen: require("../../assets/memoria.png"),
     gradiente: ["#C8F0D8", "#A0DDB8"] as [string, string],
     textoColor: "#1B6B3A",
     accentColor: P.verde,
     disponible: true,
-    dificultad: "Disponible",
   },
   {
     id: "juego-relacionar",
-    titulo: "Conecta Ideas",
-    descripcion: "Une cada concepto con su definición correcta",
+    claveTitulo: "juegosRelacionarTitulo",
+    claveDescripcion: "juegosRelacionarDescripcion",
     imagen: require("../../assets/conexion.png"),
     gradiente: ["#FFE5C0", "#FFD0A0"] as [string, string],
     textoColor: "#8B4500",
     accentColor: P.naranja,
     disponible: true,
-    dificultad: "Disponible",
   },
-];
+] as const;
 
 // ─── Componente principal ─────────────────────────────────────────────────────
 export default function JuegosScreen() {
+  const { idioma } = useIdioma();
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
 
@@ -88,8 +89,8 @@ export default function JuegosScreen() {
             resizeMode="contain"
           />
           <View>
-            <Text style={styles.headerTitulo}>Juegos</Text>
-            <Text style={styles.headerSub}>Aprende jugando</Text>
+            <Text style={styles.headerTitulo}>{t("juegos", idioma)}</Text>
+            <Text style={styles.headerSub}>{t("juegosHeaderSub", idioma)}</Text>
           </View>
         </View>
       </LinearGradient>
@@ -129,13 +130,13 @@ export default function JuegosScreen() {
                   styles.juegoTitulo,
                   { color: juego.disponible ? juego.textoColor : "#AAAAAA" }
                 ]}>
-                  {juego.titulo}
+                  {t(juego.claveTitulo, idioma)}
                 </Text>
                 <Text style={[
                   styles.juegoDescripcion,
                   { color: juego.disponible ? P.textoSub : "#BBBBBB" }
                 ]} numberOfLines={2}>
-                  {juego.descripcion}
+                  {t(juego.claveDescripcion, idioma)}
                 </Text>
 
                 {/* Badge dificultad / próximamente */}
@@ -151,7 +152,7 @@ export default function JuegosScreen() {
                     styles.dificultadTexto,
                     { color: juego.disponible ? juego.accentColor : "#AAAAAA" }
                   ]}>
-                    {juego.dificultad}
+                    {t("juegosDisponible", idioma)}
                   </Text>
                 </View>
               </View>
@@ -183,7 +184,7 @@ export default function JuegosScreen() {
           style={styles.masJuegosImg}
           resizeMode="contain"
         />
-        <Text style={styles.notaTexto}>¡Más juegos llegan pronto!</Text>
+        <Text style={styles.notaTexto}>{t("juegosProximamente", idioma)}</Text>
       </View>
 
       <View style={{ height: 40 }} />

@@ -14,6 +14,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useSonido } from "../context/SonidoContext";
 
 // ─── TIPOS ────────────────────────────────────────────────────────────────────
 
@@ -647,9 +648,37 @@ export default function LeccionModal({ lecciones, indiceInicial, visible, onClos
 // ─── SUB-COMPONENTES ──────────────────────────────────────────────────────────
 
 function VideoReproductor({ fuente }: { fuente: ReturnType<typeof require> }) {
+  const { musicaActiva, setMusica } = useSonido();
+  // Guarda si la música estaba sonando ANTES de entrar al video, para saber
+  // si hay que reanudarla después. Si el usuario ya la tenía apagada, no la
+  // encendemos nosotros al salir.
+  const musicaEstabaActivaRef = useRef(musicaActiva);
+
   const player = useVideoPlayer(fuente, (p) => {
     p.loop = false;
   });
+
+  useEffect(() => {
+    musicaEstabaActivaRef.current = musicaActiva;
+
+    const subPlaying = player.addListener("playingChange", (e: { isPlaying: boolean }) => {
+      if (e.isPlaying && musicaActiva) {
+        setMusica(false);
+      }
+    });
+
+    // Pausar la música apenas se monta este paso (antes de que el usuario
+    // le dé play manualmente al video).
+    if (musicaActiva) setMusica(false);
+
+    return () => {
+      subPlaying.remove();
+      // Al salir de este paso, reanudar la música SOLO si estaba activa
+      // antes de entrar al video.
+      if (musicaEstabaActivaRef.current) setMusica(true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player]);
 
   return (
     <VideoView

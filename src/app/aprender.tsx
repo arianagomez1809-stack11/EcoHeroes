@@ -13,6 +13,8 @@ import {
 } from "react-native";
 import Svg, { Circle, Ellipse, Line, Path, Rect } from "react-native-svg";
 import LeccionModal, { Leccion } from "../components/LeccionModal";
+import { t } from "../constants/traducciones";
+import { useIdioma } from "../context/IdiomaContext";
 
 // ─── ICONOS SVG ───────────────────────────────────────────────────────────────
 
@@ -88,16 +90,25 @@ const IconoCarbono = ({ size = 28 }: { size?: number }) => (
   </Svg>
 );
 
-// ─── DESCRIPCIONES POR CATEGORÍA ─────────────────────────────────────────────
+// ─── CLAVES DE TRADUCCIÓN POR CATEGORÍA ──────────────────────────────────────
 
-const DESCRIPCIONES_CATEGORIAS: Record<number, string> = {
-  1: "El agua es el recurso más esencial para toda forma de vida en nuestro planeta.\nSolo el 3% del agua en la Tierra es dulce y la mayor parte está congelada en los polos.\nAprenderás el ciclo del agua, su contaminación y cómo los ecosistemas dependen de ella.\nDescubrirás hábitos simples para ahorrar litros de agua en tu hogar cada día.\nLos océanos producen el 50% del oxígeno que respiramos: cuidar el agua es cuidar el aire.\nPequeñas decisiones cotidianas pueden salvar este recurso vital para las generaciones futuras.",
-  2: "Reciclar es transformar materiales usados en nuevos recursos, reduciendo el desperdicio.\nAprenderás a separar correctamente plástico, papel, vidrio y residuos orgánicos en casa.\nEl plástico tarda 500 años en degradarse: reducir su uso es más poderoso que reciclarlo.\nEl compostaje convierte tus restos de comida en abono natural para plantas y jardines.\nEl upcycling y la economía circular te muestran cómo crear valor a partir de lo descartado.\nCon creatividad puedes convertirte en un agente de cambio real desde tu propio hogar.",
-  3: "La energía mueve el mundo, pero no toda se produce con el mismo impacto ambiental.\nConoce las fuentes renovables: solar, eólica, hidráulica y geotérmica, y cómo nos benefician.\nEntenderás por qué los combustibles fósiles son la principal causa del cambio climático actual.\nCambiar a bombillas LED puede reducir el consumo energético de tu casa hasta un 80%.\nLas ciudades del futuro ya se diseñan con techos solares, bicicletas y baterías comunitarias.\nTú puedes ser parte de la transición energética tomando decisiones más limpias cada día.",
-  4: "La contaminación afecta el aire, el agua, el suelo y hasta el silencio que nos rodea.\nDescubrirás los tipos de contaminación: smog, pesticidas, plásticos y contaminación sonora.\nRespirar aire contaminado aumenta hasta 3 veces el riesgo de enfermedades respiratorias.\nLos pesticidas amenazan a las abejas, responsables del 75% de nuestra producción de alimentos.\nCada persona tiene el poder de reducir su impacto con decisiones cotidianas y conscientes.\nJuntos podemos mejorar la calidad del aire, el suelo y el agua para el futuro del planeta.",
-  5: "La biodiversidad es la red de vida que sostiene todos los ecosistemas de la Tierra.\nExisten entre 8 y 10 millones de especies, pero solo conocemos el 20% de ellas.\nMás de 40,000 especies están en peligro: aprende qué las amenaza y cómo ayudar.\nLos bosques tropicales cubren el 7% del planeta pero albergan el 50% de las especies.\nPlantar árboles nativos y crear jardines para abejas tiene un impacto local enorme.\nConservar la naturaleza empieza en tu barrio y se extiende a todo el planeta vivo.",
-  6: "La huella de carbono mide el impacto real de nuestras actividades sobre el clima global.\nDesde lo que comemos hasta cómo nos movemos, todo genera emisiones de CO₂ acumulables.\nEl promedio global es 4 toneladas por persona, pero debería bajar a menos de 2 toneladas.\nConocerás cómo compensar tus emisiones: árboles, manglares y energías limpias son clave.\nEntender el cambio climático te ayuda a tomar decisiones más informadas en tu vida diaria.\nReducir tu huella es uno de los gestos más poderosos para el futuro de nuestro planeta.",
-};
+const CLAVES_TITULO_CATEGORIAS = {
+  1: "aprenderCatAgua",
+  2: "aprenderCatReciclaje",
+  3: "aprenderCatEnergia",
+  4: "aprenderCatContaminacion",
+  5: "aprenderCatBiodiversidad",
+  6: "aprenderCatCarbono",
+} as const;
+
+const CLAVES_DESC_CATEGORIAS = {
+  1: "aprenderDescAgua",
+  2: "aprenderDescReciclaje",
+  3: "aprenderDescEnergia",
+  4: "aprenderDescContaminacion",
+  5: "aprenderDescBiodiversidad",
+  6: "aprenderDescCarbono",
+} as const;
 
 const ICONOS_CATEGORIAS: Record<number, JSX.Element> = {
   1: <IconoAgua size={32} />,
@@ -109,6 +120,9 @@ const ICONOS_CATEGORIAS: Record<number, JSX.Element> = {
 };
 
 // ─── DATOS: UNA SOLA LECCIÓN POR CATEGORÍA ───────────────────────────────────
+// NOTA: el contenido interno de cada lección (concepto, quiz, datoCurioso) se
+// traduce dentro de LeccionModal.tsx, no aquí. titulo/duracion de la lección
+// también se muestran ahí.
 
 const CATEGORIAS_BASE = [
   {
@@ -279,6 +293,7 @@ type CategoriaConProgreso = typeof CATEGORIAS_BASE[0] & {
 // ─── COMPONENTE ───────────────────────────────────────────────────────────────
 
 export default function AprenderScreen() {
+  const { idioma } = useIdioma();
   const [leccionActiva, setLeccionActiva] = useState<{
     lecciones: Leccion[];
     indice: number;
@@ -368,7 +383,7 @@ export default function AprenderScreen() {
         >
           <Ionicons name="arrow-back" size={22} color="#4A7C6F" />
         </TouchableOpacity>
-        <Text style={styles.headerTitulo}>Aprender</Text>
+        <Text style={styles.headerTitulo}>{t("aprender", idioma)}</Text>
         <View style={{ width: 40 }} />
       </LinearGradient>
 
@@ -379,9 +394,7 @@ export default function AprenderScreen() {
         end={{ x: 1, y: 1 }}
         style={styles.introBox}
       >
-        <Text style={styles.introTexto}>
-          Explora temas ambientales, ve videos, responde quizzes y descubre datos curiosos del planeta
-        </Text>
+        <Text style={styles.introTexto}>{t("aprenderIntro", idioma)}</Text>
       </LinearGradient>
 
       {/* LISTA */}
@@ -392,12 +405,14 @@ export default function AprenderScreen() {
       >
         {cargando ? (
           <View style={styles.cargandoBox}>
-            <Text style={styles.cargandoTexto}>Cargando progreso...</Text>
+            <Text style={styles.cargandoTexto}>{t("aprenderCargandoProgreso", idioma)}</Text>
           </View>
         ) : (
           categorias.map((cat) => {
             const leccion = cat.lecciones[0];
             const completada = leccion?.completada ?? false;
+            const claveTitulo = CLAVES_TITULO_CATEGORIAS[cat.id as 1 | 2 | 3 | 4 | 5 | 6];
+            const claveDesc = CLAVES_DESC_CATEGORIAS[cat.id as 1 | 2 | 3 | 4 | 5 | 6];
 
             return (
               <View key={cat.id} style={styles.categoriaCard}>
@@ -408,9 +423,10 @@ export default function AprenderScreen() {
                   </View>
 
                   <View style={styles.categoriaHeaderLeft}>
-                    <Text style={styles.categoriaTitulo}>{cat.titulo}</Text>
+                    <Text style={styles.categoriaTitulo}>{t(claveTitulo, idioma)}</Text>
                     <Text style={styles.categoriaSubtitulo}>
-                      {completada ? "Completada" : "Sin completar"} · {leccion?.duracion ?? ""}
+                      {completada ? t("aprenderCompletada", idioma) : t("aprenderSinCompletar", idioma)} ·{" "}
+                      {leccion?.duracion ?? ""}
                     </Text>
                   </View>
 
@@ -418,13 +434,13 @@ export default function AprenderScreen() {
                     <View style={[styles.badgeCompletado, { backgroundColor: cat.colorClaro }]}>
                       <Ionicons name="checkmark-circle" size={16} color={cat.color} />
                       <Text style={[styles.badgeCompletadoTexto, { color: cat.color }]}>
-                        Hecho
+                        {t("aprenderHecho", idioma)}
                       </Text>
                     </View>
                   ) : (
                     <View style={[styles.badgePendiente, { backgroundColor: cat.colorClaro }]}>
                       <Text style={[styles.badgePendienteTexto, { color: cat.color }]}>
-                        Pendiente
+                        {t("aprenderPendiente", idioma)}
                       </Text>
                     </View>
                   )}
@@ -444,7 +460,7 @@ export default function AprenderScreen() {
                 <View style={[styles.descripcionBox, { backgroundColor: cat.colorClaro }]}>
                   <View style={[styles.descripcionBorde, { backgroundColor: cat.color }]} />
                   <Text style={[styles.descripcionTexto, { color: cat.colorTexto }]}>
-                    {DESCRIPCIONES_CATEGORIAS[cat.id] ?? ""}
+                    {t(claveDesc, idioma)}
                   </Text>
                 </View>
 
@@ -473,7 +489,7 @@ export default function AprenderScreen() {
                       { color: completada ? cat.color : "#fff" },
                     ]}
                   >
-                    {completada ? "Repasar lección" : "Iniciar lección"}
+                    {completada ? t("aprenderRepasarLeccion", idioma) : t("aprenderIniciarLeccion", idioma)}
                   </Text>
                 </TouchableOpacity>
               </View>
